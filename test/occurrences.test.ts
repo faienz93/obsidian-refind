@@ -1,6 +1,6 @@
 import { getFileText } from '../src/engine/fileText';
 import { bodyText, findOccurrences, HighlightPassage, Passage } from '../src/engine/occurrences';
-import { HighlightCriterion } from '../src/engine/search-filters/types';
+import { CodeCriterion, HighlightCriterion } from '../src/engine/search-filters/types';
 import { fakeApp, fakeExtraction, fakeFile, resetCommonCaches, writeFakeFile } from './helpers/fakeVault';
 
 function show(passage: Passage): string {
@@ -109,7 +109,7 @@ describe('bodyText: Occurrences and task lines together', () => {
     const lines = Array.from({ length: 5 }, (_, i) => `- [ ] task ${i} ciao`).join('\n');
     const taskLines = [0, 1, 2, 3, 4].map((line) => ({ line, done: false }));
 
-    const body = bodyText(lines, ['ciao'], taskLines, undefined, { maxTasks: Infinity });
+    const body = bodyText(lines, ['ciao'], taskLines, undefined, undefined, { maxTasks: Infinity });
 
     expect(body.tasks.map((task) => task.text)).toEqual([
       'task 0 ciao',
@@ -179,7 +179,7 @@ describe('bodyText: Highlights under the highlight filter', () => {
   it('shows every Highlight on a Card, which scrolls instead of counting', () => {
     const note = Array.from({ length: 5 }, (_, i) => `line ==mark ${i}==`).join('\n');
 
-    const body = bodyText(note, [], [], ANY, { maxHighlights: Infinity });
+    const body = bodyText(note, [], [], ANY, undefined, { maxHighlights: Infinity });
 
     expect(body.highlights).toHaveLength(5);
     expect(body.hiddenHighlights).toBe(0);
@@ -303,6 +303,128 @@ describe('bodyText: Highlights under the highlight filter', () => {
 
   it('shows no Highlight without an emoji under a colour key', () => {
     expect(bodyText('a ==kafka== note', [], [], { colours: ['red'] }).highlights).toEqual([]);
+  });
+});
+
+describe('bodyText: code under the code filter', () => {
+  const ANY_CODE: CodeCriterion = { languages: [] };
+
+  it('shows a matching fenced block with its language and its lines, without the fences', () => {
+    const note = ['intro', '```ts', 'console.log("hello world")', '```', 'outro'].join('\n');
+    const body = bodyText(note, [], [], undefined, { languages: ['ts'] });
+
+    expect(body.code).toEqual([
+      { kind: 'block', line: 1, language: 'ts', text: 'console.log("hello world")', occurrences: [] },
+    ]);
+  });
+
+  it('shows inline code without its backticks, with a few words of context, under a bare code key', () => {
+    const note = 'first you need to run the `npm test` command before every single push to the remote';
+    const body = bodyText(note, [], [], undefined, ANY_CODE);
+
+    expect(body.code).toEqual([
+      {
+        kind: 'inline',
+        line: 0,
+        text: 'you need to run the npm test command before every single push',
+        code: [[20, 28]],
+        occurrences: [],
+        cutStart: true,
+        cutEnd: true,
+      },
+    ]);
+  });
+
+  it('shows no inline code under a language, which inline code never has', () => {
+    const body = bodyText('run `npm test`\n```ts\nconst a = 1\n```', [], [], undefined, { languages: ['ts'] });
+
+    expect(body.code.map((code) => code.kind)).toEqual(['block']);
+  });
+
+  it('marks the searched words inside the code, and never shows a code line again as an Occurrence', () => {
+    const note = ['kafka intro', '```yaml', 'kafka: broker', '```', 'use `kafka-cli` here', 'kafka outro'].join('\n');
+    const body = bodyText(note, ['kafka'], [], undefined, ANY_CODE);
+
+    expect(body.code).toEqual([
+      { kind: 'block', line: 1, language: 'yaml', text: 'kafka: broker', occurrences: [[0, 5]] },
+      {
+        kind: 'inline',
+        line: 4,
+        text: 'use kafka-cli here',
+        code: [[4, 13]],
+        occurrences: [[4, 9]],
+        cutStart: false,
+        cutEnd: false,
+      },
+    ]);
+    expect(body.passages.map((p) => p.line)).toEqual([0, 5]);
+  });
+
+  it('shows the block in the language with the free text marked in it, and the free text outside it as Occurrences', () => {
+    const note = [
+      'ciao a tutti',
+      '```java',
+      'System.out.println("ciao");',
+      '```',
+      '```python',
+      'print("ciao")',
+      '```',
+    ].join('\n');
+    const body = bodyText(note, ['ciao'], [], undefined, { languages: ['java'] });
+
+    expect(body.code).toEqual([
+      { kind: 'block', line: 1, language: 'java', text: 'System.out.println("ciao");', occurrences: [[20, 24]] },
+    ]);
+    expect(body.passages.map(show)).toEqual(['[ciao] a tutti', 'print("[ciao]")']);
+  });
+
+  it('with a word, shows only the code holding it, the word marked, and nothing from the rest of the note', () => {
+    const note = [
+      'ciao a tutti',
+      '```java',
+      'int a = 1;',
+      '```',
+      '```java',
+      'say("Ciao");',
+      '```',
+      'use `ciao()` or `bye()`',
+    ].join('\n');
+    const body = bodyText(note, [], [], undefined, { languages: [], word: 'ciao' });
+
+    expect(body.code).toEqual([
+      { kind: 'block', line: 4, language: 'java', text: 'say("Ciao");', occurrences: [[5, 9]] },
+      {
+        kind: 'inline',
+        line: 7,
+        text: 'use ciao() or bye()',
+        code: [[4, 10]],
+        occurrences: [[4, 8]],
+        cutStart: false,
+        cutEnd: false,
+      },
+    ]);
+    expect(body.passages).toEqual([]);
+  });
+
+  it('shows Highlights, code and task lines together, never the same line twice', () => {
+    const note = ['- [ ] ==check== `npm test`', '- [ ] run `lint`', '- [ ] plain task'].join('\n');
+    const tasks = [0, 1, 2].map((line) => ({ line, done: false }));
+    const body = bodyText(note, [], tasks, { colours: [] }, ANY_CODE);
+
+    expect(body.highlights.map((h) => h.line)).toEqual([0]);
+    expect(body.code.map((code) => code.line)).toEqual([1]);
+    expect(body.tasks.map((task) => task.text)).toEqual(['plain task']);
+  });
+
+  it('shows the first code and counts the rest, unless on a Card, which scrolls', () => {
+    const note = ['`a`', '`b`', '```ts', 'c', '```'].join('\n');
+
+    expect(bodyText(note, [], [], undefined, ANY_CODE).hiddenCode).toBe(1);
+    expect(bodyText(note, [], [], undefined, ANY_CODE, { maxCode: Infinity }).code).toHaveLength(3);
+  });
+
+  it('shows no code without the code filter', () => {
+    expect(bodyText('run `npm test`', [], []).code).toEqual([]);
   });
 });
 

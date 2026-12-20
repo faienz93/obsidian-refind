@@ -185,3 +185,81 @@
 .body-highlights + .body-card-occurrences {
   margin-top: 6px;
 }
+
+/* Code, with the code filter: a few lines of each block in an Item, whole blocks in a Card */
+.body-code {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+
+.body-code-block {
+  border-radius: 4px;
+  background: var(--code-background, var(--background-secondary));
+  overflow: hidden;
+}
+
+.body-code-language {
+  padding: 2px 8px 0;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.body-code-block pre {
+  /* Margin, not padding: overflowing lines would show through a bottom padding */
+  margin: 2px 8px 4px;
+  padding: 0;
+  max-height: calc(3 * 16px);
+  overflow: hidden;
+  font-family: var(--font-monospace);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--code-normal, var(--text-normal));
+}
+
+.body-code-inline {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.body-code-inline code {
+  font-family: var(--font-monospace);
+  font-size: 11px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--code-background, var(--background-secondary));
+  color: var(--code-normal, var(--text-normal));
+}
+
+.body-code-more {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.body-card-text .body-code {
+  gap: 6px;
+  margin-top: 0;
+}
+
+.body-card-text .body-code-block pre {
+  max-height: none;
+}
+
+.body-card-text .body-code-inline {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.body-highlights + .body-code,
+.body-code + .task-snippet,
+.body-code + .body-occurrences,
+.body-code + .body-card-occurrences {
+  margin-top: 6px;
+}
