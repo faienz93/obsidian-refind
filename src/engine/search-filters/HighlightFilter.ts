@@ -1,4 +1,5 @@
 import { App, TFile } from 'obsidian';
+import { codeIn } from '../code';
 import { escapeRegExp } from '../escapeRegExp';
 import { isNote } from '../file-type/note';
 import { getFileText } from '../fileText';
@@ -50,36 +51,22 @@ function colourOf(text: string): { colour?: HighlightColour; text: string } {
 // Opens and closes on the same line, as Obsidian draws it: a stray `==` never spans paragraphs.
 const HIGHLIGHT = /==([^\n]+?)==/g;
 
-// A fence opens with three or more backticks or tildes and closes with at least as many of the same.
-const FENCE = /^\s*(`{3,}|~{3,})/;
-
-const INLINE_CODE = /(?<!`)(`+)(?!`)[^]*?(?<!`)\1(?!`)/g;
-
-/** The line with its inline code hidden, offsets unchanged: a Highlight around inline code is still one. */
-function withoutInlineCode(lineText: string): string {
-  return lineText.replace(INLINE_CODE, (code) => 'x'.repeat(code.length));
-}
-
+/** Each line with its code blanked out, offsets unchanged: `==` inside code marks nothing. */
 function linesOutsideCode(content: string): string[] {
-  let fence: string | null = null;
+  const lines = content.split('\n');
+  const { blocks, inline } = codeIn(content);
 
-  return content.split('\n').map((lineText) => {
-    const run = FENCE.exec(lineText)?.[1];
+  for (const block of blocks) {
+    for (let line = block.start; line <= block.end; line++) lines[line] = '';
+  }
 
-    if (fence) {
-      if (run && run[0] === fence[0] && run.length >= fence.length && lineText.trim() === run) fence = null;
+  for (const code of inline) {
+    const lineText = lines[code.line];
 
-      return '';
-    }
+    lines[code.line] = lineText.slice(0, code.start) + 'x'.repeat(code.end - code.start) + lineText.slice(code.end);
+  }
 
-    if (run) {
-      fence = run;
-
-      return '';
-    }
-
-    return withoutInlineCode(lineText);
-  });
+  return lines;
 }
 
 /**

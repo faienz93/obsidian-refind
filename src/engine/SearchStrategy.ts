@@ -23,11 +23,19 @@ import {
   PathFilter,
   ExcalidrawFilter,
   HighlightFilter,
+  CodeFilter,
   NegationFilter,
   MetadataFilter,
 } from './search-filters';
 
-export type { ParsedQuery, DateRange, TaskStatus, HighlightCriterion, HighlightColour } from './search-filters';
+export type {
+  ParsedQuery,
+  DateRange,
+  TaskStatus,
+  HighlightCriterion,
+  HighlightColour,
+  CodeCriterion,
+} from './search-filters';
 export { SearchFilter } from './search-filters';
 
 export interface FreeTextResults {
@@ -81,6 +89,7 @@ export class SearchStrategyFactory {
   private readonly task = new TaskFilter();
   private readonly path = new PathFilter();
   private readonly highlightFilter = new HighlightFilter();
+  private readonly codeFilter = new CodeFilter();
   private readonly metadata = new MetadataFilter();
 
   /** Every Filter that reads tokens. A `key:value` whose key none of them owns is a property. */
@@ -99,11 +108,12 @@ export class SearchStrategyFactory {
     this.task,
     this.path,
     this.highlightFilter,
+    this.codeFilter,
   ];
 
   /**
-   * Applied in turn to the files. Highlight and the title Scope are not here: highlight reads file
-   * contents, so it narrows asynchronously before the free text; the title Scope narrows it.
+   * Applied in turn to the files. Highlight, code and the title Scope are not here: highlight and code
+   * read file contents, so they narrow asynchronously before the free text; the title Scope narrows it.
    */
   private readonly narrowings: Array<Narrowing<QueryField>> = [
     this.tags,
@@ -118,6 +128,7 @@ export class SearchStrategyFactory {
 
   private readonly byPrefix = new Map<string, Reader>();
   private readonly byKey = new Map<string, Reader>();
+  private readonly byKeyPrefix = new Map<string, Reader>();
   private readonly byKeyword = new Map<string, Reader>();
   private static _instance: SearchStrategyFactory;
 
@@ -126,6 +137,7 @@ export class SearchStrategyFactory {
       if (reader.prefix) this.register(this.byPrefix, reader.prefix, reader);
 
       reader.keys.forEach((key) => this.register(this.byKey, key, reader));
+      reader.keyPrefixes.forEach((keyPrefix) => this.register(this.byKeyPrefix, keyPrefix, reader));
       reader.keywords.forEach((keyword) => this.register(this.byKeyword, keyword, reader));
     }
   }
@@ -149,6 +161,7 @@ export class SearchStrategyFactory {
       this.negation,
       this.metadata,
       this.highlightFilter,
+      this.codeFilter,
     ];
   }
 
@@ -183,6 +196,10 @@ export class SearchStrategyFactory {
     // Reads file contents, so it narrows here, asynchronously, before the free text runs.
     if (parsed.highlightFilter) {
       files = await this.highlightFilter.filterAsync(files, parsed.highlightFilter, app);
+    }
+
+    if (parsed.codeFilter) {
+      files = await this.codeFilter.filterAsync(files, parsed.codeFilter, app);
     }
 
     if (!parsed.freeText) {
@@ -366,6 +383,15 @@ export class SearchStrategyFactory {
     );
   }
 
+  /** The Filter whose family of keys `key` belongs to, such as `code-java` to the code filter. */
+  private ownerOfKeyFamily(key: string): Reader | undefined {
+    const keyPrefix = [...this.byKeyPrefix.keys()].find(
+      (prefix) => key.startsWith(prefix) && key.length > prefix.length
+    );
+
+    return keyPrefix ? this.byKeyPrefix.get(keyPrefix) : undefined;
+  }
+
   /** The Filter a word belongs to by its shape, or nothing when it is free text. */
   private ownerOf(word: string): Owner | undefined {
     const prefixed = this.byPrefix.get(word[0]);
@@ -381,7 +407,7 @@ export class SearchStrategyFactory {
     if (keyValue) {
       const key = keyValue[1].toLowerCase();
       const value = unquote(keyValue[2]);
-      const keyed = this.byKey.get(key);
+      const keyed = this.byKey.get(key) ?? this.ownerOfKeyFamily(key);
 
       if (keyed) return { reader: keyed, token: { key, value } };
 

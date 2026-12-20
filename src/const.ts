@@ -14,6 +14,7 @@ export const i18n = {
   dateFormatPlaceholder: 'oppure YYYY/MM/DD',
   exclude: 'escludi',
   metadata: 'metadati',
+  code: 'codice',
   exportTitle: 'Risultati ricerca',
   exportQuery: 'Query',
   exportDone: 'Esportazione completata',

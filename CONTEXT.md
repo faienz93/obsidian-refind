@@ -14,12 +14,12 @@ _Avoid_: search string, input, term
 
 **Filter**:
 A token inside a query that narrows results by a property rather than by words: a `#tag`, a
-`key:value` such as `path:`, `task:` or `modified:`, a bare keyword such as `pdf` or `image`, or one
-of these negated with `-`. Every filter recognises its own tokens, by their shape rather than by
-their position in the query, and owns the narrowing it performs. A `key:value` whose key no filter
-claims is read as a frontmatter property. A filter only narrows the set of files; it never changes
-how a file is matched against the free text. `canvas ciao` returns exactly the canvases that `ciao`
-alone would return.
+`key:value` such as `path:`, `task:`, `code:` or `modified:`, a bare keyword such as `pdf` or
+`image`, or one of these negated with `-`. Every filter recognises its own tokens, by their shape
+rather than by their position in the query, and owns the narrowing it performs. A `key:value` whose
+key no filter claims is read as a frontmatter property. A filter only narrows the set of files; it
+never changes how a file is matched against the free text. `canvas ciao` returns exactly the
+canvases that `ciao` alone would return.
 A filter is coloured inside the query as it is typed, by the same rule that lights its Filter chip:
 once its shape is recognised, whatever its value and even half typed. Free text stays uncoloured;
 in command mode only the `>` is coloured. All filters share one colour.
@@ -111,8 +111,9 @@ _Avoid_: thumbnail
 
 **Body**:
 The part of a Card or an Item below the title. It shows what the Data chose for that result: its
-Occurrences, its task lines, its Highlights, its Preview, or nothing. With free text and a task or
-highlight filter it shows them together, Highlights and task lines first, never the same line twice.
+Occurrences, its task lines, its Highlights, its Code, its Preview, or nothing. With free text and a
+task, highlight or code filter it shows them together, Highlights, Code and task lines first, never
+the same line twice.
 _Avoid_: content, preview area
 
 **Occurrences**:
@@ -129,6 +130,16 @@ theme's default. With the highlight filter the Body shows a note's Highlights th
 Occurrences: the marked text in its colour, with a few words of context. Not to be confused with an
 Occurrence, which is a searched word the Body marks.
 _Avoid_: mark, evidenziazione
+
+**Code**:
+The code a note holds, as Obsidian draws it: a fenced block, opened by three or more backticks or
+tildes, whose language is the first word after the opening fence (`ts`, `python`, `mermaid`; none
+when left blank), or inline code within one line, which never has a language. `code:` keeps the
+notes with any code and `code:ciao` those whose code holds the word, the way `highlight:ciao` looks
+inside Highlights; `code-java:` narrows to fenced blocks in that language, the way `highlight-red:`
+narrows to a colour, and `code-java:ciao` does both. With the code filter the Body shows the code
+found: each block as code, under its language, and inline code with a few words of context.
+_Avoid_: snippet, code snippet
 
 ### What is searched
 
