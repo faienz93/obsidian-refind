@@ -9,6 +9,7 @@ import { SearchHistory } from './src/engine/SearchHistory';
 import { CommonCache } from './src/engine/CommonCache';
 import { PdfPreview } from './src/component/ui/PdfPreview';
 import { isMarkdown } from './src/engine/file-type/note';
+import { REFIND_ICON_ID, registerRefindIcon } from './src/RefindIcon';
 
 interface ObsidianBetterFinderSettings {
   mySetting: string;
@@ -36,6 +37,8 @@ export default class ObsidianBetterFinder extends Plugin {
     }
 
     await this.loadSettings();
+
+    registerRefindIcon();
 
     SearchHistory.getInstance().init(this.settings.searchHistory, (entries) => {
       this.settings.searchHistory = entries;
@@ -171,7 +174,7 @@ export default class ObsidianBetterFinder extends Plugin {
   }
 
   addRibbonIconEl() {
-    this.ribbonIconEl = this.addRibbonIcon('search', 'Open Refind', () => {
+    this.ribbonIconEl = this.addRibbonIcon(REFIND_ICON_ID, 'Open Refind', () => {
       this.activateFinderView();
     });
   }
