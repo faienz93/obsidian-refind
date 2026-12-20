@@ -289,6 +289,12 @@ describe('bodyText: Highlights under the highlight filter', () => {
     expect(bodyText(note, [], [], ANY).highlights.map(showHighlights)).toEqual(['`a == b == c` [real]', '[after]']);
   });
 
+  it('reads triple backticks closed on their own line as inline code, so the Highlights after it count', () => {
+    const body = bodyText('```npm``` runs the tests\nsome ==important== text', [], [], ANY);
+
+    expect(body.highlights.map(showHighlights)).toEqual(['some [important] text']);
+  });
+
   it('keeps a Highlight that holds inline code', () => {
     expect(bodyText('see ==run `npm test`== now', [], [], ANY).highlights.map(showHighlights)).toEqual([
       'see [run `npm test`] now',
