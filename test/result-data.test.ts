@@ -1,9 +1,9 @@
-import { App, TFile } from "obsidian";
-import { Finder } from "../src/Finder";
-import { buildResultData, ResultData } from "../src/engine/ResultData";
-import { CanvasTagCache } from "../src/engine/CanvasTagCache";
-import { SearchIndex } from "../src/engine/SearchIndex";
-import { fakeApp, fakeExtraction, resetCommonCaches } from "./helpers/fakeVault";
+import { App, TFile } from 'obsidian';
+import { Finder } from '../src/Finder';
+import { buildResultData, ResultData } from '../src/engine/ResultData';
+import { CanvasTagCache } from '../src/engine/CanvasTagCache';
+import { SearchIndex } from '../src/engine/SearchIndex';
+import { fakeApp, fakeExtraction, resetCommonCaches } from './helpers/fakeVault';
 
 // Which words a free text search matched is decided by MiniSearch itself, so this file uses the real one.
 jest.mock('minisearch', () => ({
@@ -218,7 +218,10 @@ describe('buildResultData: what a result shows for a query', () => {
 
       const data = (await search(app, 'task-todo:')).get('alpha.md');
 
-      expect(data?.taskLines).toEqual([{ line: 1, done: false }, { line: 3, done: false }]);
+      expect(data?.taskLines).toEqual([
+        { line: 1, done: false },
+        { line: 3, done: false },
+      ]);
     });
 
     it('with ciao task:, a note shows both its Occurrences and its task lines', async () => {
@@ -227,7 +230,7 @@ describe('buildResultData: what a result shows for a query', () => {
       const data = (await search(app, 'ciao task:')).get('alpha.md');
 
       expect(data?.snippetWords).toEqual(['ciao']);
-      expect(data?.taskLines.map(t => t.line)).toEqual([1, 2, 3]);
+      expect(data?.taskLines.map((t) => t.line)).toEqual([1, 2, 3]);
     });
 
     it('without a task filter, a note shows no task lines', async () => {
@@ -286,15 +289,18 @@ describe('buildResultData: what a result shows for a query', () => {
       ['JSON', 'data.json', JSON.stringify({ greeting: 'ciao a tutti' })],
       ['Base', 'views.base', 'views:\n  - type: table\n    name: ciao a tutti\n'],
       ['SVG', 'diagram.svg', '<svg xmlns="http://www.w3.org/2000/svg"><text>ciao a tutti</text></svg>'],
-    ])('a %s file found by free text shows its Occurrences and offers its Preview on request', async (_, path, content) => {
-      const app = fakeApp({ [path]: { content } });
+    ])(
+      'a %s file found by free text shows its Occurrences and offers its Preview on request',
+      async (_, path, content) => {
+        const app = fakeApp({ [path]: { content } });
 
-      const data = (await search(app, 'ciao')).get(path);
+        const data = (await search(app, 'ciao')).get(path);
 
-      expect(data?.snippetWords).toEqual(['ciao']);
-      expect(data?.renderPreview).toBe(false);
-      expect(data?.offersPreview).toBe(true);
-    });
+        expect(data?.snippetWords).toEqual(['ciao']);
+        expect(data?.renderPreview).toBe(false);
+        expect(data?.offersPreview).toBe(true);
+      }
+    );
 
     it('a PDF found by its extracted text shows its Occurrences and offers its Preview on request', async () => {
       const app = fakeApp({ 'scan.pdf': {} });

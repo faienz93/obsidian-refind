@@ -1,4 +1,4 @@
-import { TFile } from "obsidian";
+import { TFile } from 'obsidian';
 
 /**
  * State derived from the Vault that must be kept current as files change,

@@ -1,6 +1,6 @@
-import { ResultData } from "../../engine/ResultData";
-import { Body } from "../ui/Body";
-import { ModalItem } from "./ModalItem";
+import { ResultData } from '../../engine/ResultData';
+import { Body } from '../ui/Body';
+import { ModalItem } from './ModalItem';
 
 export class ModalUI {
   private item: ModalItem;
@@ -20,10 +20,7 @@ export class ModalUI {
       title.addTypeIcon(typeIcon);
     }
 
-    this.item.setMetadata(
-      new Date(file.stat.mtime).toLocaleDateString(),
-      file.parent?.path || '/'
-    );
+    this.item.setMetadata(new Date(file.stat.mtime).toLocaleDateString(), file.parent?.path || '/');
 
     this.body.drawInItem(data, this.item);
     this.item.setTags(tags, searchedTags);

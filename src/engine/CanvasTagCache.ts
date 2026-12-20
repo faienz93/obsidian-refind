@@ -1,7 +1,7 @@
-import { App, TFile } from "obsidian";
-import { CommonCache } from "./CommonCache";
-import { isCanvas } from "./file-type/canvas";
-import { getFileText } from "./fileText";
+import { App, TFile } from 'obsidian';
+import { CommonCache } from './CommonCache';
+import { isCanvas } from './file-type/canvas';
+import { getFileText } from './fileText';
 
 interface CanvasTagEntry {
   mtime: number;

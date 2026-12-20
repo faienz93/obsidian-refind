@@ -1,9 +1,9 @@
-import { Command, TFile } from "obsidian";
-import MiniSearch from "minisearch";
-import { Finder, SearchResult } from "../src/Finder";
-import { SearchIndex } from "../src/engine/SearchIndex";
-import { XbergExtractor } from "../src/engine/XbergExtractor";
-import { fakeApp, fakeSidecar, resetCommonCaches } from "./helpers/fakeVault";
+import { Command, TFile } from 'obsidian';
+import MiniSearch from 'minisearch';
+import { Finder, SearchResult } from '../src/Finder';
+import { SearchIndex } from '../src/engine/SearchIndex';
+import { XbergExtractor } from '../src/engine/XbergExtractor';
+import { fakeApp, fakeSidecar, resetCommonCaches } from './helpers/fakeVault';
 
 // The fuzzy and prefix matching under test belong to MiniSearch itself, so this file uses the real one.
 jest.mock('minisearch', () => ({
@@ -11,7 +11,7 @@ jest.mock('minisearch', () => ({
   default: jest.requireActual('../node_modules/minisearch/dist/cjs/index.cjs'),
 }));
 
-const paths = (results: SearchResult[]) => results.map(r => (r as TFile).path);
+const paths = (results: SearchResult[]) => results.map((r) => (r as TFile).path);
 
 // Where the extraction cache is stored; its value does not matter to these tests.
 const PLUGIN_DIR = '.obsidian/plugins/refind';
@@ -135,7 +135,10 @@ describe('Finder.getResults: search outcome', () => {
 
     it('keeps the stored text of an unchanged file instead of extracting it again', async () => {
       const app = fakeApp({ 'notes.md': 'nothing here', 'invoice.pdf': '' });
-      const storedCache = JSON.stringify({ version: 2, entries: { 'invoice.pdf': { mtime: 0, text: 'stored fattura' } } });
+      const storedCache = JSON.stringify({
+        version: 2,
+        entries: { 'invoice.pdf': { mtime: 0, text: 'stored fattura' } },
+      });
 
       undoSidecar = fakeSidecar(app, 'fresh extraction', storedCache);
       await SearchIndex.getInstance(app).buildIndex();
@@ -150,7 +153,10 @@ describe('Finder.getResults: search outcome', () => {
 
   describe('while the Index is being built', () => {
     const pendingOrSettled = <T>(promise: Promise<T>) =>
-      Promise.race([promise.then(() => 'settled' as const), new Promise(resolve => setTimeout(() => resolve('pending'), 5))]);
+      Promise.race([
+        promise.then(() => 'settled' as const),
+        new Promise((resolve) => setTimeout(() => resolve('pending'), 5)),
+      ]);
 
     it('waits for the Index, then returns what the same Query returns afterwards', async () => {
       const app = fakeApp(VAULT);

@@ -1,11 +1,27 @@
-import { isDrawingDataExposed } from "../src/engine/file-type/excalidraw";
+import { isDrawingDataExposed } from '../src/engine/file-type/excalidraw';
 
-const drawing = (beforeDrawing: string, block = 'json') => [
-  '---', 'excalidraw-plugin: parsed', '---', '',
-  '# Excalidraw Data', '', '## Text Elements', 'Hello ^abc', '',
-  beforeDrawing, '',
-  '## Drawing', '', `\`\`\`${block}`, '{"type":"excalidraw"}', '```', '', '%%', '',
-].join('\n');
+const drawing = (beforeDrawing: string, block = 'json') =>
+  [
+    '---',
+    'excalidraw-plugin: parsed',
+    '---',
+    '',
+    '# Excalidraw Data',
+    '',
+    '## Text Elements',
+    'Hello ^abc',
+    '',
+    beforeDrawing,
+    '',
+    '## Drawing',
+    '',
+    `\`\`\`${block}`,
+    '{"type":"excalidraw"}',
+    '```',
+    '',
+    '%%',
+    '',
+  ].join('\n');
 
 describe('isDrawingDataExposed', () => {
   it('is false when a %% comment hides the drawing data', () => {

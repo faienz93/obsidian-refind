@@ -1,7 +1,7 @@
-import { App, TFile } from "obsidian";
-import { i18n } from "src/const";
-import { SearchIndex } from "../SearchIndex";
-import { QueryReader, QueryToken } from "./types";
+import { App, TFile } from 'obsidian';
+import { i18n } from 'src/const';
+import { SearchIndex } from '../SearchIndex';
+import { QueryReader, QueryToken } from './types';
 
 /** `title:term` narrows the free text to titles; the term itself stays in the free text. */
 export class TitleFilter extends QueryReader<'scope'> {

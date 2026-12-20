@@ -1,9 +1,9 @@
-import { App, TFile } from "obsidian";
-import { isMarkdown } from "../file-type/note";
-import { i18n } from "src/const";
-import { getFileTags } from "../fileTags";
-import { matchesTag } from "./TagsFilter";
-import { QueryToken, SearchFilter } from "./types";
+import { App, TFile } from 'obsidian';
+import { isMarkdown } from '../file-type/note';
+import { i18n } from 'src/const';
+import { getFileTags } from '../fileTags';
+import { matchesTag } from './TagsFilter';
+import { QueryToken, SearchFilter } from './types';
 
 export interface NegationResult {
   extensions: string[];
@@ -37,7 +37,7 @@ export class NegationFilter extends SearchFilter<'negations'> {
 
   read(token: QueryToken, current: NegationResult | undefined): NegationResult {
     const negated = token.value.toLowerCase();
-    const result = { extensions: [...current?.extensions ?? []], tags: [...current?.tags ?? []] };
+    const result = { extensions: [...(current?.extensions ?? [])], tags: [...(current?.tags ?? [])] };
 
     if (negated.startsWith('#')) {
       result.tags.push(negated);
@@ -52,12 +52,12 @@ export class NegationFilter extends SearchFilter<'negations'> {
   filter(files: TFile[], negations: NegationResult | undefined, app: App): TFile[] {
     if (!negations || (negations.extensions.length === 0 && negations.tags.length === 0)) return files;
 
-    return files.filter(file => {
+    return files.filter((file) => {
       if (negations.extensions.includes(file.extension.toLowerCase())) return false;
 
       if (negations.tags.length > 0 && isMarkdown(file)) {
         const fileTags = getFileTags(file, app);
-        const excluded = negations.tags.some(tag => fileTags.some(ft => matchesTag(ft, tag)));
+        const excluded = negations.tags.some((tag) => fileTags.some((ft) => matchesTag(ft, tag)));
 
         if (excluded) return false;
       }

@@ -1,5 +1,5 @@
-import { App, TFile, loadPdfJs } from "obsidian";
-import { DrawQueue } from "./DrawQueue";
+import { App, TFile, loadPdfJs } from 'obsidian';
+import { DrawQueue } from './DrawQueue';
 
 // Wide enough for a Card on a high-density screen; the Modal shrinks it.
 const PAGE_WIDTH_CSS_PX = 300;
@@ -32,7 +32,10 @@ export class PdfPreview {
   }
 
   public draw(file: TFile, containerEl: HTMLElement): Promise<void> {
-    return this.queue.add(() => this.drawFirstPage(file, containerEl), () => containerEl.isConnected);
+    return this.queue.add(
+      () => this.drawFirstPage(file, containerEl),
+      () => containerEl.isConnected
+    );
   }
 
   private async drawFirstPage(file: TFile, containerEl: HTMLElement): Promise<void> {

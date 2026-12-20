@@ -1,8 +1,8 @@
-import { App, TFile } from "obsidian";
-import { Finder, SearchResult } from "../src/Finder";
-import { CommonCache } from "../src/engine/CommonCache";
-import { SearchIndex } from "../src/engine/SearchIndex";
-import { deleteFakeFile, fakeApp, renameFakeFile, resetCommonCaches, writeFakeFile } from "./helpers/fakeVault";
+import { App, TFile } from 'obsidian';
+import { Finder, SearchResult } from '../src/Finder';
+import { CommonCache } from '../src/engine/CommonCache';
+import { SearchIndex } from '../src/engine/SearchIndex';
+import { deleteFakeFile, fakeApp, renameFakeFile, resetCommonCaches, writeFakeFile } from './helpers/fakeVault';
 
 // Matching belongs to MiniSearch itself, so this file uses the real one.
 jest.mock('minisearch', () => ({
@@ -10,7 +10,7 @@ jest.mock('minisearch', () => ({
   default: jest.requireActual('../node_modules/minisearch/dist/cjs/index.cjs'),
 }));
 
-const paths = (results: SearchResult[]) => results.map(r => (r as TFile).path);
+const paths = (results: SearchResult[]) => results.map((r) => (r as TFile).path);
 
 async function search(vault: Record<string, string>, query: string): Promise<string[]> {
   resetCommonCaches();
@@ -68,7 +68,9 @@ describe('JSON, Base and SVG found by their Text', () => {
 
     it('finds the words of the <tspan> lines of a <text>, each on its own', async () => {
       const vault = {
-        'diagram.svg': svg('<text x="0" y="0"><tspan x="0" dy="1em">foo</tspan><tspan x="0" dy="1em">bar</tspan></text>'),
+        'diagram.svg': svg(
+          '<text x="0" y="0"><tspan x="0" dy="1em">foo</tspan><tspan x="0" dy="1em">bar</tspan></text>'
+        ),
       };
 
       expect(await search(vault, 'foo bar')).toEqual(['diagram.svg']);
@@ -134,7 +136,12 @@ describe('JSON, Base and SVG found by their Text', () => {
     const path = `file.${extension}`;
 
     // Free text reads only the Index, so only the Index hears the event, through handles() as in main.ts.
-    async function dispatch(app: App, file: TFile, apply: (cache: CommonCache) => Promise<void>, oldPath?: string): Promise<void> {
+    async function dispatch(
+      app: App,
+      file: TFile,
+      apply: (cache: CommonCache) => Promise<void>,
+      oldPath?: string
+    ): Promise<void> {
       const index = SearchIndex.getInstance(app);
 
       if (index.handles(file, oldPath)) await apply(index);
@@ -153,7 +160,7 @@ describe('JSON, Base and SVG found by their Text', () => {
       const { app, results } = await setUp();
       const file = writeFakeFile(app, `new.${extension}`, fileWith('salve'));
 
-      await dispatch(app, file, cache => cache.onCreate(file));
+      await dispatch(app, file, (cache) => cache.onCreate(file));
 
       expect(await results('salve')).toEqual([`new.${extension}`]);
     });
@@ -162,7 +169,7 @@ describe('JSON, Base and SVG found by their Text', () => {
       const { app, results } = await setUp();
       const file = writeFakeFile(app, path, { content: fileWith('salve'), mtime: 2 });
 
-      await dispatch(app, file, cache => cache.onUpdate(file));
+      await dispatch(app, file, (cache) => cache.onUpdate(file));
 
       expect(await results('salve')).toEqual([path]);
       expect(await results('ciao')).toEqual([]);
@@ -172,7 +179,7 @@ describe('JSON, Base and SVG found by their Text', () => {
       const { app, results } = await setUp();
       const file = renameFakeFile(app, path, `moved.${extension}`);
 
-      await dispatch(app, file, cache => cache.onRename(file, path), path);
+      await dispatch(app, file, (cache) => cache.onRename(file, path), path);
 
       expect(await results('ciao')).toEqual([`moved.${extension}`]);
     });
@@ -181,7 +188,7 @@ describe('JSON, Base and SVG found by their Text', () => {
       const { app, results } = await setUp();
       const file = deleteFakeFile(app, path);
 
-      await dispatch(app, file, cache => cache.onDelete(file));
+      await dispatch(app, file, (cache) => cache.onDelete(file));
 
       expect(await results('ciao')).toEqual([]);
     });

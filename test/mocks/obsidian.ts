@@ -14,7 +14,9 @@ export class ItemView {}
 export class SuggestModal {}
 export class FileSystemAdapter {}
 export class MarkdownRenderer {
-  static render() { return Promise.resolve(); }
+  static render() {
+    return Promise.resolve();
+  }
 }
 
 export const Platform = { isMobile: false };

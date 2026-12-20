@@ -1,4 +1,4 @@
-import { HISTORY_MAX_ENTRIES } from "src/const";
+import { HISTORY_MAX_ENTRIES } from 'src/const';
 
 export class SearchHistory {
   private static _instance: SearchHistory | null;
@@ -23,7 +23,7 @@ export class SearchHistory {
 
     if (!trimmed) return;
 
-    this.entries = [trimmed, ...this.entries.filter(e => e !== trimmed)].slice(0, HISTORY_MAX_ENTRIES);
+    this.entries = [trimmed, ...this.entries.filter((e) => e !== trimmed)].slice(0, HISTORY_MAX_ENTRIES);
     this.persist(this.entries);
   }
 

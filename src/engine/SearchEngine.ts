@@ -1,4 +1,4 @@
-import { TFile } from "obsidian";
+import { TFile } from 'obsidian';
 
 /**
  * A file the free text matched, with the words found in it as they appear in the file: a prefix

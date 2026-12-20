@@ -1,9 +1,9 @@
-import { App, TFile } from "obsidian";
-import { Finder, SearchResult } from "../src/Finder";
-import { CanvasTagCache } from "../src/engine/CanvasTagCache";
-import { CommonCache } from "../src/engine/CommonCache";
-import { SearchIndex } from "../src/engine/SearchIndex";
-import { deleteFakeFile, fakeApp, renameFakeFile, resetCommonCaches, writeFakeFile } from "./helpers/fakeVault";
+import { App, TFile } from 'obsidian';
+import { Finder, SearchResult } from '../src/Finder';
+import { CanvasTagCache } from '../src/engine/CanvasTagCache';
+import { CommonCache } from '../src/engine/CommonCache';
+import { SearchIndex } from '../src/engine/SearchIndex';
+import { deleteFakeFile, fakeApp, renameFakeFile, resetCommonCaches, writeFakeFile } from './helpers/fakeVault';
 
 // Matching belongs to MiniSearch itself, so this file uses the real one.
 jest.mock('minisearch', () => ({
@@ -11,7 +11,7 @@ jest.mock('minisearch', () => ({
   default: jest.requireActual('../node_modules/minisearch/dist/cjs/index.cjs'),
 }));
 
-const paths = (results: SearchResult[]) => results.map(r => (r as TFile).path);
+const paths = (results: SearchResult[]) => results.map((r) => (r as TFile).path);
 
 function canvas(data: { nodes?: object[]; edges?: object[] }): string {
   return JSON.stringify({ nodes: [], edges: [], ...data });
@@ -79,16 +79,19 @@ describe('Canvas found by its Text', () => {
     expect(await search(vault, 'kubernetes')).toEqual([]);
   });
 
-  it.each(['text', 'type', 'color', 'nodes', 'edges', 'fromNode'])('does not find a canvas by its JSON structure: %s', async (word) => {
-    const vault = {
-      'board.canvas': canvas({
-        nodes: [{ id: 'a1', type: 'text', text: 'ciao', color: '1', x: 0, y: 0 }],
-        edges: [{ id: 'e1', fromNode: 'a1', toNode: 'a1' }],
-      }),
-    };
+  it.each(['text', 'type', 'color', 'nodes', 'edges', 'fromNode'])(
+    'does not find a canvas by its JSON structure: %s',
+    async (word) => {
+      const vault = {
+        'board.canvas': canvas({
+          nodes: [{ id: 'a1', type: 'text', text: 'ciao', color: '1', x: 0, y: 0 }],
+          edges: [{ id: 'e1', fromNode: 'a1', toNode: 'a1' }],
+        }),
+      };
 
-    expect(await search(vault, word)).toEqual([]);
-  });
+      expect(await search(vault, word)).toEqual([]);
+    }
+  );
 
   it('finds words written on different lines of one text node', async () => {
     const vault = {
@@ -144,7 +147,12 @@ describe('Canvas found by its Text', () => {
     const board = (text: string) => canvas({ nodes: [{ id: 'a1', type: 'text', text, x: 0, y: 0 }] });
 
     // Free text reads only the Index, so only the Index hears the event, through handles() as in main.ts.
-    async function dispatch(app: App, file: TFile, apply: (cache: CommonCache) => Promise<void>, oldPath?: string): Promise<void> {
+    async function dispatch(
+      app: App,
+      file: TFile,
+      apply: (cache: CommonCache) => Promise<void>,
+      oldPath?: string
+    ): Promise<void> {
       const index = SearchIndex.getInstance(app);
 
       if (index.handles(file, oldPath)) await apply(index);
@@ -163,7 +171,7 @@ describe('Canvas found by its Text', () => {
       const { app, results } = await setUp();
       const file = writeFakeFile(app, 'new.canvas', board('salve'));
 
-      await dispatch(app, file, cache => cache.onCreate(file));
+      await dispatch(app, file, (cache) => cache.onCreate(file));
 
       expect(await results('salve')).toEqual(['new.canvas']);
     });
@@ -172,7 +180,7 @@ describe('Canvas found by its Text', () => {
       const { app, results } = await setUp();
       const file = writeFakeFile(app, 'board.canvas', { content: board('salve'), mtime: 2 });
 
-      await dispatch(app, file, cache => cache.onUpdate(file));
+      await dispatch(app, file, (cache) => cache.onUpdate(file));
 
       expect(await results('salve')).toEqual(['board.canvas']);
       expect(await results('ciao')).toEqual([]);
@@ -182,7 +190,7 @@ describe('Canvas found by its Text', () => {
       const { app, results } = await setUp();
       const file = renameFakeFile(app, 'board.canvas', 'moved.canvas');
 
-      await dispatch(app, file, cache => cache.onRename(file, 'board.canvas'), 'board.canvas');
+      await dispatch(app, file, (cache) => cache.onRename(file, 'board.canvas'), 'board.canvas');
 
       expect(await results('ciao')).toEqual(['moved.canvas']);
     });
@@ -191,7 +199,7 @@ describe('Canvas found by its Text', () => {
       const { app, results } = await setUp();
       const file = deleteFakeFile(app, 'board.canvas');
 
-      await dispatch(app, file, cache => cache.onDelete(file));
+      await dispatch(app, file, (cache) => cache.onDelete(file));
 
       expect(await results('ciao')).toEqual([]);
     });
@@ -200,9 +208,9 @@ describe('Canvas found by its Text', () => {
       const { app, results } = await setUp();
       const file = writeFakeFile(app, 'new.canvas', { content: '', mtime: 1 });
 
-      await dispatch(app, file, cache => cache.onCreate(file));
+      await dispatch(app, file, (cache) => cache.onCreate(file));
       writeFakeFile(app, 'new.canvas', { content: board('salve'), mtime: 2 });
-      await dispatch(app, file, cache => cache.onUpdate(file));
+      await dispatch(app, file, (cache) => cache.onUpdate(file));
 
       expect(await results('salve')).toEqual(['new.canvas']);
     });

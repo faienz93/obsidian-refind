@@ -1,5 +1,5 @@
-import { App, TFile } from "obsidian";
-import { HintsType } from "src/component/ui/HintBar";
+import { App, TFile } from 'obsidian';
+import { HintsType } from 'src/component/ui/HintBar';
 
 export interface ParsedQuery {
   rawInput: string;

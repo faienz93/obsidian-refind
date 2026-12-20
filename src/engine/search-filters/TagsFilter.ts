@@ -1,7 +1,7 @@
-import { App, TFile } from "obsidian";
-import { isMarkdown } from "../file-type/note";
-import { getFileTags } from "../fileTags";
-import { QueryToken, SearchFilter } from "./types";
+import { App, TFile } from 'obsidian';
+import { isMarkdown } from '../file-type/note';
+import { getFileTags } from '../fileTags';
+import { QueryToken, SearchFilter } from './types';
 
 /**
  * True if `fileTag`, in any case, is `tag` itself or one of its nested tags (#tag/child). `tag` is
@@ -28,14 +28,14 @@ export class TagsFilter extends SearchFilter<'tags'> {
    * the query asks for #archive explicitly.
    */
   excludeArchived(files: TFile[], searchedTags: string[], app: App): TFile[] {
-    const archiveRequested = searchedTags.some(t => matchesTag(t, TagsFilter.ARCHIVE_TAG));
+    const archiveRequested = searchedTags.some((t) => matchesTag(t, TagsFilter.ARCHIVE_TAG));
 
     if (archiveRequested) return files;
 
-    return files.filter(file => {
+    return files.filter((file) => {
       if (!isMarkdown(file)) return true;
 
-      return !getFileTags(file, app).some(ft => matchesTag(ft, TagsFilter.ARCHIVE_TAG));
+      return !getFileTags(file, app).some((ft) => matchesTag(ft, TagsFilter.ARCHIVE_TAG));
     });
   }
 
@@ -53,12 +53,12 @@ export class TagsFilter extends SearchFilter<'tags'> {
 
     if (tags.length === 0) return kept;
 
-    return kept.filter(file => {
+    return kept.filter((file) => {
       const fileTags = getFileTags(file, app);
 
       // Exact or nested (#tag/child) match: a prefix match also caught sibling tags such as
       // #prompt-engineering for #prompt (bug B2).
-      return tags.every(tag => fileTags.some(ft => matchesTag(ft, tag)));
+      return tags.every((tag) => fileTags.some((ft) => matchesTag(ft, tag)));
     });
   }
 }

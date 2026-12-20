@@ -1,6 +1,6 @@
 export const emojis = {
-  listIcon: "☰",
-  gridIcon: '⊞'
+  listIcon: '☰',
+  gridIcon: '⊞',
 };
 
 export const i18n = {

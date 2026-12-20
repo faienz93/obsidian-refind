@@ -1,12 +1,16 @@
-import { App, TFile } from "obsidian";
-import { CanvasTagCache } from "../src/engine/CanvasTagCache";
-import { XbergExtractor } from "../src/engine/XbergExtractor";
-import { SearchIndex } from "../src/engine/SearchIndex";
+import { App, TFile } from 'obsidian';
+import { CanvasTagCache } from '../src/engine/CanvasTagCache';
+import { XbergExtractor } from '../src/engine/XbergExtractor';
+import { SearchIndex } from '../src/engine/SearchIndex';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 function fakeFile(path: string, extension: string, mtime = 0): TFile {
-  const basename = path.split('/').pop()?.replace(/\.\w+$/, '') ?? path;
+  const basename =
+    path
+      .split('/')
+      .pop()
+      ?.replace(/\.\w+$/, '') ?? path;
 
   return { path, basename, extension, stat: { mtime, ctime: 0 } } as unknown as TFile;
 }

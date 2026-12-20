@@ -1,11 +1,11 @@
-import { App, TFile } from "obsidian";
-import { isMarkdown } from "./file-type/note";
-import { isExcalidraw } from "./file-type/excalidraw";
-import { Canvas, isCanvas } from "./file-type/canvas";
-import { isJson } from "./file-type/json";
-import { isBase } from "./file-type/base";
-import { isSvg, svgText } from "./file-type/svg";
-import { XbergExtractor } from "./XbergExtractor";
+import { App, TFile } from 'obsidian';
+import { isMarkdown } from './file-type/note';
+import { isExcalidraw } from './file-type/excalidraw';
+import { Canvas, isCanvas } from './file-type/canvas';
+import { isJson } from './file-type/json';
+import { isBase } from './file-type/base';
+import { isSvg, svgText } from './file-type/svg';
+import { XbergExtractor } from './XbergExtractor';
 
 /** Whether a file's Text is read from the file itself, as opposed to extracted from it. */
 function isReadAsText(file: TFile): boolean {

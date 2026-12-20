@@ -1,6 +1,6 @@
-import { ToggleButton } from "./ToggleButton";
-import { ClearButton } from "./ClearButton";
-import "./SearchBar.css";
+import { ToggleButton } from './ToggleButton';
+import { ClearButton } from './ClearButton';
+import './SearchBar.css';
 
 export class SearchBar {
   private inputEl: HTMLInputElement;
@@ -11,18 +11,18 @@ export class SearchBar {
   readonly containerEl: HTMLElement;
 
   constructor(parentEl: HTMLElement) {
-    this.containerEl = parentEl.createDiv({ cls: "finder-view-container" });
-    this.headerEl = this.containerEl.createDiv({ cls: "finder-view-header" });
+    this.containerEl = parentEl.createDiv({ cls: 'finder-view-container' });
+    this.headerEl = this.containerEl.createDiv({ cls: 'finder-view-header' });
 
-    const inputWrapper = this.headerEl.createDiv({ cls: "finder-view-input-wrapper" });
+    const inputWrapper = this.headerEl.createDiv({ cls: 'finder-view-input-wrapper' });
 
-    this.inputEl = inputWrapper.createEl("input", {
-      type: "text",
-      placeholder: "Search files...",
-      cls: "finder-view-input"
+    this.inputEl = inputWrapper.createEl('input', {
+      type: 'text',
+      placeholder: 'Search files...',
+      cls: 'finder-view-input',
     });
 
-    this.resultCountEl = inputWrapper.createSpan({ cls: "finder-view-count" });
+    this.resultCountEl = inputWrapper.createSpan({ cls: 'finder-view-count' });
     this.clearButton = new ClearButton(inputWrapper, this.inputEl);
   }
 
@@ -60,7 +60,7 @@ export class SearchBar {
   }
 
   public onInput(func: (event?: Event) => void) {
-    this.inputEl.addEventListener("input", (event) => func(event));
+    this.inputEl.addEventListener('input', (event) => func(event));
   }
 
   public createToggle(): ToggleButton {

@@ -1,9 +1,9 @@
-import { ResultData } from "../../engine/ResultData";
-import { Body } from "../ui/Body";
-import { Metadata } from "../ui/Metadata";
-import { Tags } from "../ui/Tags";
-import { TaskBadge } from "../ui/TaskBadge";
-import { Title } from "../ui/Title";
+import { ResultData } from '../../engine/ResultData';
+import { Body } from '../ui/Body';
+import { Metadata } from '../ui/Metadata';
+import { Tags } from '../ui/Tags';
+import { TaskBadge } from '../ui/TaskBadge';
+import { Title } from '../ui/Title';
 
 export class GridCard {
   private card: HTMLElement;
@@ -31,10 +31,7 @@ export class GridCard {
 
     const metadata = new Metadata(this.card);
 
-    metadata.setContent(
-      new Date(file.stat.mtime).toLocaleDateString(),
-      file.parent?.path || '/'
-    );
+    metadata.setContent(new Date(file.stat.mtime).toLocaleDateString(), file.parent?.path || '/');
 
     if (tags.length > 0) {
       new Tags(this.card).setContent(tags, searchedTags);

@@ -12,7 +12,7 @@ export class CodePreview {
       background: 'var(--background-secondary)',
       color: 'var(--text-muted)',
       whiteSpace: 'pre-wrap',
-      wordBreak: 'break-all'
+      wordBreak: 'break-all',
     });
   }
 }

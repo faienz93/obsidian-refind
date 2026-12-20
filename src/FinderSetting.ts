@@ -1,6 +1,6 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
 
-import ObsidianBetterFinder from '../main'
+import ObsidianBetterFinder from '../main';
 
 class FinderSetting extends PluginSettingTab {
   plugin: ObsidianBetterFinder;
@@ -18,9 +18,8 @@ class FinderSetting extends PluginSettingTab {
     new Setting(containerEl)
       .setName('Show ribbon icon')
       .setDesc('Show the Refind icon in the left sidebar')
-      .addToggle(toggle => toggle
-        .setValue(this.plugin.settings.showRibbonIcon)
-        .onChange(async (value) => {
+      .addToggle((toggle) =>
+        toggle.setValue(this.plugin.settings.showRibbonIcon).onChange(async (value) => {
           this.plugin.settings.showRibbonIcon = value;
 
           if (value) {
@@ -30,7 +29,8 @@ class FinderSetting extends PluginSettingTab {
           }
 
           await this.plugin.saveSettings();
-        }));
+        })
+      );
   }
 }
 

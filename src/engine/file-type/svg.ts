@@ -1,4 +1,4 @@
-import { TFile } from "obsidian";
+import { TFile } from 'obsidian';
 
 const COMMENT = /<!--[\s\S]*?-->/g;
 // A self-closing <text/> is empty: matching it as an opening tag would read up to the next </text>.
@@ -20,8 +20,8 @@ export function isSvg(file: TFile): boolean {
  */
 export function svgText(content: string): string {
   return [...content.replace(COMMENT, '').matchAll(TEXT_ELEMENT)]
-    .map(match => decodeEntities(match[1].replace(CDATA, '$1').replace(TAG, ' ')).replace(/\s+/g, ' ').trim())
-    .filter(text => text !== '')
+    .map((match) => decodeEntities(match[1].replace(CDATA, '$1').replace(TAG, ' ')).replace(/\s+/g, ' ').trim())
+    .filter((text) => text !== '')
     .join('\n');
 }
 
