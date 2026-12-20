@@ -1,7 +1,7 @@
-import { getFileText } from "../src/engine/fileText";
-import { bodyText, findOccurrences, HighlightPassage, Passage } from "../src/engine/occurrences";
-import { HighlightCriterion } from "../src/engine/search-filters/types";
-import { fakeApp, fakeExtraction, fakeFile, resetCommonCaches, writeFakeFile } from "./helpers/fakeVault";
+import { getFileText } from '../src/engine/fileText';
+import { bodyText, findOccurrences, HighlightPassage, Passage } from '../src/engine/occurrences';
+import { HighlightCriterion } from '../src/engine/search-filters/types';
+import { fakeApp, fakeExtraction, fakeFile, resetCommonCaches, writeFakeFile } from './helpers/fakeVault';
 
 function show(passage: Passage): string {
   let out = '';
@@ -23,13 +23,13 @@ describe('findOccurrences: where the searched words appear', () => {
   });
 
   it('finds the word on lines 1, 7 and 10, one passage each', () => {
-    const text = [
-      'ciao a tutti', '', 'seconda parte', '', '', '', 'di nuovo ciao', 'altro', '', 'ciao finale',
-    ].join('\n');
+    const text = ['ciao a tutti', '', 'seconda parte', '', '', '', 'di nuovo ciao', 'altro', '', 'ciao finale'].join(
+      '\n'
+    );
 
     const passages = findOccurrences(text, ['ciao']);
 
-    expect(passages.map(p => p.line)).toEqual([0, 6, 9]);
+    expect(passages.map((p) => p.line)).toEqual([0, 6, 9]);
     expect(passages.map(show)).toEqual(['[ciao] a tutti', 'di nuovo [ciao]', '[ciao] finale']);
   });
 
@@ -62,10 +62,7 @@ describe('findOccurrences: where the searched words appear', () => {
   it('looks for each word on its own and keeps them in reading order', () => {
     const text = 'il mondo dice\n\nrighe in mezzo\n\nciao a tutti, mondo';
 
-    expect(findOccurrences(text, ['ciao', 'mondo']).map(show)).toEqual([
-      'il [mondo] dice',
-      '[ciao] a tutti, [mondo]',
-    ]);
+    expect(findOccurrences(text, ['ciao', 'mondo']).map(show)).toEqual(['il [mondo] dice', '[ciao] a tutti, [mondo]']);
   });
 
   it('matches whatever the case of the text and of the word', () => {
@@ -83,30 +80,44 @@ describe('bodyText: Occurrences and task lines together', () => {
   const NOTE = '- [ ] ciao a Marco\n- [x] scrivere il piano\nciao da alpha';
 
   it('shows a task line containing the word once, as a task with the word highlighted', () => {
-    const body = bodyText(NOTE, ['ciao'], [{ line: 0, done: false }, { line: 1, done: true }]);
+    const body = bodyText(
+      NOTE,
+      ['ciao'],
+      [
+        { line: 0, done: false },
+        { line: 1, done: true },
+      ]
+    );
 
     expect(body.passages.map(show)).toEqual(['[ciao] da alpha']);
-    expect(body.tasks.map(task => `${task.done ? 'x' : ' '} ${show({ ...task, line: 0, cutStart: false, cutEnd: false })}`))
-      .toEqual(['  [ciao] a Marco', 'x scrivere il piano']);
+    expect(
+      body.tasks.map((task) => `${task.done ? 'x' : ' '} ${show({ ...task, line: 0, cutStart: false, cutEnd: false })}`)
+    ).toEqual(['  [ciao] a Marco', 'x scrivere il piano']);
   });
 
   it('shows the first task lines and counts the others', () => {
     const lines = Array.from({ length: 5 }, (_, i) => `- [ ] task ${i}`).join('\n');
-    const taskLines = [0, 1, 2, 3, 4].map(line => ({ line, done: false }));
+    const taskLines = [0, 1, 2, 3, 4].map((line) => ({ line, done: false }));
 
     const body = bodyText(lines, [], taskLines);
 
-    expect(body.tasks.map(task => task.text)).toEqual(['task 0', 'task 1', 'task 2']);
+    expect(body.tasks.map((task) => task.text)).toEqual(['task 0', 'task 1', 'task 2']);
     expect(body.hiddenTasks).toBe(2);
   });
 
   it('shows every task line on a Card, which scrolls instead of counting', () => {
     const lines = Array.from({ length: 5 }, (_, i) => `- [ ] task ${i} ciao`).join('\n');
-    const taskLines = [0, 1, 2, 3, 4].map(line => ({ line, done: false }));
+    const taskLines = [0, 1, 2, 3, 4].map((line) => ({ line, done: false }));
 
     const body = bodyText(lines, ['ciao'], taskLines, undefined, { maxTasks: Infinity });
 
-    expect(body.tasks.map(task => task.text)).toEqual(['task 0 ciao', 'task 1 ciao', 'task 2 ciao', 'task 3 ciao', 'task 4 ciao']);
+    expect(body.tasks.map((task) => task.text)).toEqual([
+      'task 0 ciao',
+      'task 1 ciao',
+      'task 2 ciao',
+      'task 3 ciao',
+      'task 4 ciao',
+    ]);
     expect(body.hiddenTasks).toBe(0);
     expect(body.passages).toEqual([]);
   });
@@ -124,7 +135,7 @@ describe('bodyText: Highlights under the highlight filter', () => {
     const body = bodyText('intro\nsome ==important== text\nplain line', [], [], ANY);
 
     expect(body.highlights.map(showHighlights)).toEqual(['some [important] text']);
-    expect(body.highlights.map(h => h.line)).toEqual([1]);
+    expect(body.highlights.map((h) => h.line)).toEqual([1]);
   });
 
   it('with a word, shows only the Highlights containing it, the other == marks dropped', () => {
@@ -175,26 +186,29 @@ describe('bodyText: Highlights under the highlight filter', () => {
   });
 
   it('shows Highlights, task lines and Occurrences together, never the same line twice', () => {
-    const note = [
-      '- [ ] ==ciao== Marco',
-      '- [ ] scrivere a Luca',
-      'ciao da ==alpha==',
-      'ciao di nuovo',
-    ].join('\n');
+    const note = ['- [ ] ==ciao== Marco', '- [ ] scrivere a Luca', 'ciao da ==alpha==', 'ciao di nuovo'].join('\n');
 
-    const body = bodyText(note, ['ciao'], [{ line: 0, done: false }, { line: 1, done: false }], ANY);
+    const body = bodyText(
+      note,
+      ['ciao'],
+      [
+        { line: 0, done: false },
+        { line: 1, done: false },
+      ],
+      ANY
+    );
 
-    expect(body.highlights.map(h => h.line)).toEqual([0, 2]);
-    expect(body.tasks.map(task => task.text)).toEqual(['scrivere a Luca']);
+    expect(body.highlights.map((h) => h.line)).toEqual([0, 2]);
+    expect(body.tasks.map((task) => task.text)).toEqual(['scrivere a Luca']);
     expect(body.hiddenTasks).toBe(0);
-    expect(body.passages.map(p => p.line)).toEqual([3]);
+    expect(body.passages.map((p) => p.line)).toEqual([3]);
   });
 
   it('never repeats a Highlight line left out by the cap as an Occurrence', () => {
     const note = Array.from({ length: 4 }, (_, i) => `line ==kafka ${i}== end`).join('\n');
     const body = bodyText(note, ['kafka'], [], { colours: [], word: 'kafka' });
 
-    expect(body.highlights.map(h => h.line)).toEqual([0, 1, 2]);
+    expect(body.highlights.map((h) => h.line)).toEqual([0, 1, 2]);
     expect(body.hiddenHighlights).toBe(1);
     expect(body.passages).toEqual([]);
   });
@@ -213,7 +227,7 @@ describe('bodyText: Highlights under the highlight filter', () => {
     const body = bodyText('a ==🔴red one== and ==🔵blue one== and ==plain one==', [], [], ANY);
 
     expect(body.highlights.map(showHighlights)).toEqual(['a [red one] and [blue one] and [plain one]']);
-    expect(body.highlights[0].highlights.map(highlight => highlight.colour)).toEqual(['red', 'blue', undefined]);
+    expect(body.highlights[0].highlights.map((highlight) => highlight.colour)).toEqual(['red', 'blue', undefined]);
   });
 
   it('marks only the Highlights of the colours asked for, the others without == or emoji', () => {
@@ -221,7 +235,7 @@ describe('bodyText: Highlights under the highlight filter', () => {
     const body = bodyText(note, [], [], { colours: ['red', 'green'], word: 'kafka' });
 
     expect(body.highlights.map(showHighlights)).toEqual(['a [kafka] and kafka here', '[kafka] alone']);
-    expect(body.highlights.flatMap(h => h.highlights.map(highlight => highlight.colour))).toEqual(['red', 'green']);
+    expect(body.highlights.flatMap((h) => h.highlights.map((highlight) => highlight.colour))).toEqual(['red', 'green']);
   });
 
   /** A Highlight passage with only its searched words in [brackets]. */
@@ -230,7 +244,10 @@ describe('bodyText: Highlights under the highlight filter', () => {
   }
 
   it('marks the searched words on a Highlight line, beside and inside the Highlight', () => {
-    const body = bodyText('read ==kafka streams== in docker today', ['docker', 'streams'], [], { colours: [], word: 'kafka' });
+    const body = bodyText('read ==kafka streams== in docker today', ['docker', 'streams'], [], {
+      colours: [],
+      word: 'kafka',
+    });
 
     expect(body.highlights.map(showHighlights)).toEqual(['read [kafka streams] in docker today']);
     expect(body.highlights.map(showOccurrences)).toEqual(['read kafka [streams] in [docker] today']);
@@ -269,10 +286,7 @@ describe('bodyText: Highlights under the highlight filter', () => {
       '==after==',
     ].join('\n');
 
-    expect(bodyText(note, [], [], ANY).highlights.map(showHighlights)).toEqual([
-      '`a == b == c` [real]',
-      '[after]',
-    ]);
+    expect(bodyText(note, [], [], ANY).highlights.map(showHighlights)).toEqual(['`a == b == c` [real]', '[after]']);
   });
 
   it('keeps a Highlight that holds inline code', () => {
@@ -309,16 +323,14 @@ describe('findOccurrences on the Text of a canvas', () => {
 
 describe('findOccurrences on the Text of an SVG', () => {
   it('gives passages from its <text> elements, never markup', async () => {
-    const drawing = '<svg xmlns="http://www.w3.org/2000/svg"><rect class="ciao"/>'
-      + '<text x="0" y="0">ciao a tutti</text>'
-      + '<text x="0" y="20"><tspan>Tom &amp;</tspan><tspan>ciao</tspan></text></svg>';
+    const drawing =
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect class="ciao"/>' +
+      '<text x="0" y="0">ciao a tutti</text>' +
+      '<text x="0" y="20"><tspan>Tom &amp;</tspan><tspan>ciao</tspan></text></svg>';
     const app = fakeApp({ 'diagram.svg': drawing });
     const text = await getFileText(app, fakeFile('diagram.svg'));
 
-    expect(findOccurrences(text ?? '', ['ciao']).map(show)).toEqual([
-      '[ciao] a tutti',
-      'Tom & [ciao]',
-    ]);
+    expect(findOccurrences(text ?? '', ['ciao']).map(show)).toEqual(['[ciao] a tutti', 'Tom & [ciao]']);
   });
 });
 

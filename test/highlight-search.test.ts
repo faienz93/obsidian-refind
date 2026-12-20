@@ -1,8 +1,8 @@
-import { TFile } from "obsidian";
-import { Finder, SearchResult } from "../src/Finder";
-import { SearchUIHelper } from "../src/SearchUIHelper";
-import { SearchIndex } from "../src/engine/SearchIndex";
-import { fakeApp, FakeNote, resetCommonCaches } from "./helpers/fakeVault";
+import { TFile } from 'obsidian';
+import { Finder, SearchResult } from '../src/Finder';
+import { SearchUIHelper } from '../src/SearchUIHelper';
+import { SearchIndex } from '../src/engine/SearchIndex';
+import { fakeApp, FakeNote, resetCommonCaches } from './helpers/fakeVault';
 
 // Free text next to the highlight filter is matched by MiniSearch itself, so this file uses the real one.
 jest.mock('minisearch', () => ({
@@ -10,7 +10,7 @@ jest.mock('minisearch', () => ({
   default: jest.requireActual('../node_modules/minisearch/dist/cjs/index.cjs'),
 }));
 
-const paths = (results: SearchResult[]) => results.map(r => (r as TFile).path).sort();
+const paths = (results: SearchResult[]) => results.map((r) => (r as TFile).path).sort();
 
 async function search(vault: Record<string, FakeNote | string>, query: string): Promise<string[]> {
   // Each call builds its own Vault, so it needs its own Index.
@@ -160,8 +160,12 @@ describe('Finder.getResults: highlight filter', () => {
 
   it('reads the square colour emoji as Obsidian does', async () => {
     const vault = {
-      'red.md': '==🟥kafka==', 'orange.md': '==🟧kafka==', 'yellow.md': '==🟨kafka==',
-      'green.md': '==🟩kafka==', 'blue.md': '==🟦kafka==', 'purple.md': '==🟪kafka==',
+      'red.md': '==🟥kafka==',
+      'orange.md': '==🟧kafka==',
+      'yellow.md': '==🟨kafka==',
+      'green.md': '==🟩kafka==',
+      'blue.md': '==🟦kafka==',
+      'purple.md': '==🟪kafka==',
     };
 
     for (const colour of ['red', 'orange', 'yellow', 'green', 'blue', 'purple']) {

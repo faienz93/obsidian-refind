@@ -9,8 +9,9 @@ if (queries.length === 0) {
 
 // Runs inside Obsidian; the search debounce is 150 ms, so each query waits well past it.
 const inObsidian = async (queries) => {
-  const settle = () => new Promise(resolve => setTimeout(resolve, 700));
-  const chips = (root) => [...root.querySelectorAll('.hint-bar:not(.sub-hint-bar) .hint-chip-active')].map(c => c.textContent);
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 700));
+  const chips = (root) =>
+    [...root.querySelectorAll('.hint-bar:not(.sub-hint-bar) .hint-chip-active')].map((c) => c.textContent);
 
   const type = async (input, query) => {
     input.value = query;
@@ -29,7 +30,13 @@ const inObsidian = async (queries) => {
     await type(modal.querySelector('input'), query);
     const items = [...modal.querySelectorAll('.suggestion-item')];
 
-    report[query] = { modal: { chips: chips(modal), results: items.length, first: items.slice(0, 3).map(i => i.textContent.slice(0, 60)) } };
+    report[query] = {
+      modal: {
+        chips: chips(modal),
+        results: items.length,
+        first: items.slice(0, 3).map((i) => i.textContent.slice(0, 60)),
+      },
+    };
   }
 
   modal.closest('.modal-container')?.querySelector('.modal-close-button')?.click();
@@ -42,7 +49,11 @@ const inObsidian = async (queries) => {
     await type(leaf.view.containerEl.querySelector('input'), query);
     const results = leaf.view.allResults ?? [];
 
-    report[query].moodboard = { chips: chips(leaf.view.containerEl), results: results.length, first: results.slice(0, 3).map(r => r.path ?? r.name) };
+    report[query].moodboard = {
+      chips: chips(leaf.view.containerEl),
+      results: results.length,
+      first: results.slice(0, 3).map((r) => r.path ?? r.name),
+    };
   }
 
   leaf.detach();

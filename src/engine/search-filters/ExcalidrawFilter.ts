@@ -1,4 +1,4 @@
-import { QueryReader, QueryToken } from "./types";
+import { QueryReader, QueryToken } from './types';
 
 export class ExcalidrawFilter extends QueryReader<'fileTypes'> {
   readonly label = 'excalidraw';

@@ -1,17 +1,34 @@
-import { App, TFile } from "obsidian";
-import { HintsType } from "src/component/ui/HintBar";
-import { SearchIndex } from "./SearchIndex";
-import { SearchEngine } from "./SearchEngine";
+import { App, TFile } from 'obsidian';
+import { HintsType } from 'src/component/ui/HintBar';
+import { SearchIndex } from './SearchIndex';
+import { SearchEngine } from './SearchEngine';
 import {
-  ParsedQuery, QueryField, QueryReader, QueryToken, Narrowing,
-  TagsFilter, ModifiedFilter, CreatedFilter,
-  FileTypeGroup, PdfFilter, ImageFilter, CanvasFilter, JsonFilter, BaseFilter,
-  TitleFilter, CommandFilter, TaskFilter, PathFilter, ExcalidrawFilter, HighlightFilter,
-  NegationFilter, MetadataFilter,
-} from "./search-filters";
+  ParsedQuery,
+  QueryField,
+  QueryReader,
+  QueryToken,
+  Narrowing,
+  TagsFilter,
+  ModifiedFilter,
+  CreatedFilter,
+  FileTypeGroup,
+  PdfFilter,
+  ImageFilter,
+  CanvasFilter,
+  JsonFilter,
+  BaseFilter,
+  TitleFilter,
+  CommandFilter,
+  TaskFilter,
+  PathFilter,
+  ExcalidrawFilter,
+  HighlightFilter,
+  NegationFilter,
+  MetadataFilter,
+} from './search-filters';
 
-export type { ParsedQuery, DateRange, TaskStatus, HighlightCriterion, HighlightColour } from "./search-filters";
-export { SearchFilter } from "./search-filters";
+export type { ParsedQuery, DateRange, TaskStatus, HighlightCriterion, HighlightColour } from './search-filters';
+export { SearchFilter } from './search-filters';
 
 export interface FreeTextResults {
   files: TFile[];
@@ -68,9 +85,20 @@ export class SearchStrategyFactory {
 
   /** Every Filter that reads tokens. A `key:value` whose key none of them owns is a property. */
   private readonly readers: Reader[] = [
-    this.tags, this.negation, this.created, this.modified,
-    this.pdf, this.image, this.canvas, this.json, this.base, this.excalidraw,
-    this.title, this.task, this.path, this.highlightFilter,
+    this.tags,
+    this.negation,
+    this.created,
+    this.modified,
+    this.pdf,
+    this.image,
+    this.canvas,
+    this.json,
+    this.base,
+    this.excalidraw,
+    this.title,
+    this.task,
+    this.path,
+    this.highlightFilter,
   ];
 
   /**
@@ -78,7 +106,14 @@ export class SearchStrategyFactory {
    * contents, so it narrows asynchronously before the free text; the title Scope narrows it.
    */
   private readonly narrowings: Array<Narrowing<QueryField>> = [
-    this.tags, this.created, this.modified, this.path, new FileTypeGroup(), this.metadata, this.negation, this.task,
+    this.tags,
+    this.created,
+    this.modified,
+    this.path,
+    new FileTypeGroup(),
+    this.metadata,
+    this.negation,
+    this.task,
   ];
 
   private readonly byPrefix = new Map<string, Reader>();
@@ -90,17 +125,30 @@ export class SearchStrategyFactory {
     for (const reader of this.readers) {
       if (reader.prefix) this.register(this.byPrefix, reader.prefix, reader);
 
-      reader.keys.forEach(key => this.register(this.byKey, key, reader));
-      reader.keywords.forEach(keyword => this.register(this.byKeyword, keyword, reader));
+      reader.keys.forEach((key) => this.register(this.byKey, key, reader));
+      reader.keywords.forEach((keyword) => this.register(this.byKeyword, keyword, reader));
     }
   }
 
   /** The hint bar chips, in the order they are shown. */
   get hints(): HintsType[] {
     return [
-      this.tags, this.created, this.modified, this.command, this.title, this.task,
-      this.pdf, this.image, this.canvas, this.json, this.base, this.path, this.excalidraw,
-      this.negation, this.metadata, this.highlightFilter,
+      this.tags,
+      this.created,
+      this.modified,
+      this.command,
+      this.title,
+      this.task,
+      this.pdf,
+      this.image,
+      this.canvas,
+      this.json,
+      this.base,
+      this.path,
+      this.excalidraw,
+      this.negation,
+      this.metadata,
+      this.highlightFilter,
     ];
   }
 
@@ -151,8 +199,8 @@ export class SearchStrategyFactory {
     const matches = await engine.match(parsed.freeText, files);
 
     return {
-      files: matches.map(m => m.file),
-      matchedWords: new Map<string, string[]>(matches.map(m => [m.file.path, m.words])),
+      files: matches.map((m) => m.file),
+      matchedWords: new Map<string, string[]>(matches.map((m) => [m.file.path, m.words])),
     };
   }
 
@@ -189,7 +237,7 @@ export class SearchStrategyFactory {
 
   /** The chips the Query switches on: every Filter that owns one of its words, even half typed. */
   activeHints(query: string): HintsType[] {
-    return [...new Set(this.filterWords(query).map(word => word.filter))];
+    return [...new Set(this.filterWords(query).map((word) => word.filter))];
   }
 
   /**
@@ -211,7 +259,7 @@ export class SearchStrategyFactory {
       return [{ filter: this.command, start: at, end: at + 1 }];
     }
 
-    const words = [...query.matchAll(TOKEN)].map(match => {
+    const words = [...query.matchAll(TOKEN)].map((match) => {
       const start = match.index ?? 0;
 
       return { word: match[0], start, end: start + match[0].length };
@@ -247,10 +295,10 @@ export class SearchStrategyFactory {
     if (label === this.command.label) {
       const command = this.command.extract(trimmed);
 
-      return command.isCommandMode ? command.commandText?.match(TOKEN) ?? [] : trimmed.match(TOKEN) ?? [];
+      return command.isCommandMode ? (command.commandText?.match(TOKEN) ?? []) : (trimmed.match(TOKEN) ?? []);
     }
 
-    const target = this.hints.find(hint => hint.label === label);
+    const target = this.hints.find((hint) => hint.label === label);
     const words = trimmed.match(TOKEN) ?? [];
     const kept: string[] = [];
 
@@ -309,8 +357,13 @@ export class SearchStrategyFactory {
 
   /** A bare key takes the next word as its value, as long as no Filter owns it and it is a value it reads. */
   private ownsNextWord(owner: Owner, next: string | undefined): next is string {
-    return owner.token.value === '' && owner.reader.takesValue && next !== undefined
-      && !this.ownerOf(next) && owner.reader.accepts(unquote(next));
+    return (
+      owner.token.value === '' &&
+      owner.reader.takesValue &&
+      next !== undefined &&
+      !this.ownerOf(next) &&
+      owner.reader.accepts(unquote(next))
+    );
   }
 
   /** The Filter a word belongs to by its shape, or nothing when it is free text. */

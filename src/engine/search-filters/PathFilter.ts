@@ -1,6 +1,6 @@
-import { App, TFile } from "obsidian";
-import { i18n } from "src/const";
-import { QueryToken, SearchFilter } from "./types";
+import { App, TFile } from 'obsidian';
+import { i18n } from 'src/const';
+import { QueryToken, SearchFilter } from './types';
 
 export class PathFilter extends SearchFilter<'pathFilter'> {
   readonly label = 'path:';
@@ -16,6 +16,6 @@ export class PathFilter extends SearchFilter<'pathFilter'> {
   filter(files: TFile[], extracted: string | undefined, _app: App): TFile[] {
     if (!extracted) return files;
 
-    return files.filter(f => (f.parent?.path ?? '').toLowerCase().includes(extracted));
+    return files.filter((f) => (f.parent?.path ?? '').toLowerCase().includes(extracted));
   }
 }

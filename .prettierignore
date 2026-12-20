@@ -1,0 +1,11 @@
+# Generated
+main.js
+styles.css
+docs/
+
+# Rewritten with tabs by version-bump.mjs at every release
+manifest.json
+versions.json
+
+# Prose, wrapped by hand
+*.md

@@ -1,8 +1,8 @@
-import * as childProcess from "child_process";
-import { App, Command, FileSystemAdapter, TFile } from "obsidian";
-import { CanvasTagCache } from "../../src/engine/CanvasTagCache";
-import { SearchIndex } from "../../src/engine/SearchIndex";
-import { XbergExtractor } from "../../src/engine/XbergExtractor";
+import * as childProcess from 'child_process';
+import { App, Command, FileSystemAdapter, TFile } from 'obsidian';
+import { CanvasTagCache } from '../../src/engine/CanvasTagCache';
+import { SearchIndex } from '../../src/engine/SearchIndex';
+import { XbergExtractor } from '../../src/engine/XbergExtractor';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -23,7 +23,7 @@ export function fakeFile(path: string, mtime = 0): TFile {
   return Object.assign(new TFile(), {
     path,
     basename: name.replace(/\.\w+$/, ''),
-    extension: name.includes('.') ? name.split('.').pop() as string : '',
+    extension: name.includes('.') ? (name.split('.').pop() as string) : '',
     parent: { path: path.split('/').slice(0, -1).join('/') },
     stat: { mtime, ctime: mtime },
   });
@@ -35,8 +35,8 @@ export function fakeApp(vault: Record<string, FakeNote | string>, commands: Comm
   const app = {
     vault: {
       getFiles: () => files,
-      getMarkdownFiles: () => files.filter(f => f.extension === 'md'),
-      getAbstractFileByPath: (path: string) => files.find(f => f.path === path) ?? null,
+      getMarkdownFiles: () => files.filter((f) => f.extension === 'md'),
+      getAbstractFileByPath: (path: string) => files.find((f) => f.path === path) ?? null,
       cachedRead: (file: TFile) => Promise.resolve(notes.get(file.path)?.content ?? ''),
       on: () => ({}),
       offref: () => undefined,
@@ -72,7 +72,7 @@ function vaultOf(app: App): FakeVaultState {
 export function writeFakeFile(app: App, path: string, note: FakeNote | string): TFile {
   const { notes, files } = vaultOf(app);
   const value = toNote(note);
-  const existing = files.find(f => f.path === path);
+  const existing = files.find((f) => f.path === path);
 
   notes.set(path, value);
 
@@ -91,7 +91,7 @@ export function writeFakeFile(app: App, path: string, note: FakeNote | string): 
 
 export function deleteFakeFile(app: App, path: string): TFile {
   const { notes, files } = vaultOf(app);
-  const index = files.findIndex(f => f.path === path);
+  const index = files.findIndex((f) => f.path === path);
 
   if (index < 0) throw new Error(`No file at ${path}`);
 
@@ -153,7 +153,7 @@ export function fakeSidecar(app: App, text: string, storedCache?: string): () =>
     _binary: string,
     args: string[],
     _options: unknown,
-    callback: (error: Error | null, stdout: string) => void,
+    callback: (error: Error | null, stdout: string) => void
   ) => {
     callback(null, args[0] === 'extract' ? JSON.stringify({ text }) : '');
   }) as any);

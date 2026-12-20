@@ -1,4 +1,4 @@
-import "./TagsPreview.css";
+import './TagsPreview.css';
 
 const PARTIAL_TAG = /#([a-zA-Z0-9\-/]*)$/;
 
@@ -23,7 +23,7 @@ export class TagsPreview {
     let tags = Object.keys(allTagsMap);
 
     if (partialTag) {
-      tags = tags.filter(tag => tag.toLowerCase().slice(1).startsWith(partialTag));
+      tags = tags.filter((tag) => tag.toLowerCase().slice(1).startsWith(partialTag));
     }
 
     tags.sort((a, b) => (allTagsMap[b] || 0) - (allTagsMap[a] || 0));
@@ -38,7 +38,7 @@ export class TagsPreview {
     this.container.empty();
     this.container.addClass('tag-preview-panel--visible');
 
-    tags.forEach(tag => {
+    tags.forEach((tag) => {
       const chip = this.container.createSpan({ cls: 'tag-preview-chip', text: tag });
 
       chip.addEventListener('click', () => {

@@ -1,12 +1,12 @@
-import { App, Component, TFile, MarkdownRenderer, setIcon } from "obsidian";
-import { XbergExtractor } from "../../engine/XbergExtractor";
-import { isDrawingDataExposed, isExcalidraw } from "../../engine/file-type/excalidraw";
-import { isMarkdown } from "../../engine/file-type/note";
-import { isJson } from "../../engine/file-type/json";
-import { i18n } from "../../const";
-import { CodePreview } from "./CodePreview";
-import { PdfPreview } from "./PdfPreview";
-import "./ImagePreview.css";
+import { App, Component, TFile, MarkdownRenderer, setIcon } from 'obsidian';
+import { XbergExtractor } from '../../engine/XbergExtractor';
+import { isDrawingDataExposed, isExcalidraw } from '../../engine/file-type/excalidraw';
+import { isMarkdown } from '../../engine/file-type/note';
+import { isJson } from '../../engine/file-type/json';
+import { i18n } from '../../const';
+import { CodePreview } from './CodePreview';
+import { PdfPreview } from './PdfPreview';
+import './ImagePreview.css';
 
 const OFFICE_ICONS: Record<string, string> = {
   docx: 'file-text',
@@ -16,7 +16,10 @@ const OFFICE_ICONS: Record<string, string> = {
 const EMBED_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'canvas', 'base', 'pdf'];
 
 export class ImagePreview {
-  constructor(private app: App, private component: Component) { }
+  constructor(
+    private app: App,
+    private component: Component
+  ) {}
 
   /**
    * The single answer to "does this file get a Preview?", shared by every UI.

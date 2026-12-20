@@ -1,7 +1,7 @@
-import { App, TFile } from "obsidian";
-import { isMarkdown } from "../file-type/note";
-import { i18n } from "src/const";
-import { QueryToken, SearchFilter } from "./types";
+import { App, TFile } from 'obsidian';
+import { isMarkdown } from '../file-type/note';
+import { i18n } from 'src/const';
+import { QueryToken, SearchFilter } from './types';
 
 export interface MetadataPair {
   key: string;
@@ -23,32 +23,32 @@ export class MetadataFilter extends SearchFilter<'metadataFilters'> {
   }
 
   read(token: QueryToken, pairs: MetadataPair[] | undefined): MetadataPair[] {
-    return [...pairs ?? [], { key: token.key, value: token.value.toLowerCase() }];
+    return [...(pairs ?? []), { key: token.key, value: token.value.toLowerCase() }];
   }
 
   filter(files: TFile[], pairs: MetadataPair[] | undefined, app: App): TFile[] {
     if (!pairs || pairs.length === 0) return files;
 
-    return files.filter(file => {
+    return files.filter((file) => {
       if (!isMarkdown(file)) return false;
 
       const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
 
       if (!frontmatter) return false;
 
-      return pairs.every(pair => this.matches(frontmatter, pair));
+      return pairs.every((pair) => this.matches(frontmatter, pair));
     });
   }
 
   private matches(frontmatter: Record<string, unknown>, pair: MetadataPair): boolean {
-    const key = Object.keys(frontmatter).find(k => k.toLowerCase() === pair.key);
+    const key = Object.keys(frontmatter).find((k) => k.toLowerCase() === pair.key);
 
     if (!key) return false;
 
     const value = frontmatter[key];
 
     if (Array.isArray(value)) {
-      return value.some(v => String(v).toLowerCase().includes(pair.value));
+      return value.some((v) => String(v).toLowerCase().includes(pair.value));
     }
 
     return String(value).toLowerCase().includes(pair.value);

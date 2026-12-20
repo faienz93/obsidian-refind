@@ -1,5 +1,5 @@
 export class Metadata {
-  private metadata: HTMLElement
+  private metadata: HTMLElement;
 
   constructor(parentEl: HTMLElement) {
     this.metadata = parentEl.createDiv({ cls: 'suggestion-note' });
@@ -9,7 +9,7 @@ export class Metadata {
     this.metadata.createSpan({ text: primary });
 
     if (secondary) {
-      this.metadata.createSpan({ text: secondary, attr: { style: "margin-left: 10px; opacity: 0.6;" } });
+      this.metadata.createSpan({ text: secondary, attr: { style: 'margin-left: 10px; opacity: 0.6;' } });
     }
   }
 }

@@ -1,6 +1,6 @@
-import { App, TFile } from "obsidian";
-import { i18n } from "src/const";
-import { DateField, DateRange, DateValue, QueryToken, SearchFilter } from "./types";
+import { App, TFile } from 'obsidian';
+import { i18n } from 'src/const';
+import { DateField, DateRange, DateValue, QueryToken, SearchFilter } from './types';
 
 // Supported relative values: the single source of truth, also used by the sub-hint bar.
 export const DATE_VALUES = ['today', 'yesterday', 'this-week', 'last-week', 'this-month', 'last-month'] as const;
@@ -132,7 +132,7 @@ abstract class DateFilter extends SearchFilter<'dateFilter'> {
     const statField = this.dateField === 'created' ? 'ctime' : 'mtime';
 
     return files
-      .filter(file => {
+      .filter((file) => {
         const ts = file.stat[statField];
 
         return ts >= start.getTime() && ts < end.getTime();

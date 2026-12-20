@@ -22,11 +22,7 @@
       "Bash(npx eslint *)",
       "Bash(node *)"
     ],
-    "deny": [
-      "Bash(**/*.env)",
-      "Read(**/*.env)",
-      "Write(**/*.env)"
-    ]
+    "deny": ["Bash(**/*.env)", "Read(**/*.env)", "Write(**/*.env)"]
   },
   "hooks": {
     "PreToolUse": [

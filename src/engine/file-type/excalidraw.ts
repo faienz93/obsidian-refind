@@ -1,4 +1,4 @@
-import { App, TFile } from "obsidian";
+import { App, TFile } from 'obsidian';
 
 export function isExcalidraw(app: App, file: TFile): boolean {
   return app.metadataCache.getFileCache(file)?.frontmatter?.['excalidraw-plugin'] === 'parsed';

@@ -1,4 +1,4 @@
-import { SearchStrategyFactory, ParsedQuery } from "../src/engine/SearchStrategy";
+import { SearchStrategyFactory, ParsedQuery } from '../src/engine/SearchStrategy';
 
 // Pins what each Query parses to, so the parser can be rewritten without changing a search.
 
@@ -81,12 +81,12 @@ describe('parse: dates', () => {
     expect(parse('created:')).toEqual({ freeText: '' });
   });
 
-  it.each([
-    'modified:today created:yesterday',
-    'created:yesterday modified:today',
-  ])('modified wins over created wherever it is: %j', (query) => {
-    expect(parse(query)).toEqual({ dateFilter: { field: 'modified', value: 'today' }, freeText: '' });
-  });
+  it.each(['modified:today created:yesterday', 'created:yesterday modified:today'])(
+    'modified wins over created wherever it is: %j',
+    (query) => {
+      expect(parse(query)).toEqual({ dateFilter: { field: 'modified', value: 'today' }, freeText: '' });
+    }
+  );
 });
 
 describe('parse: file types', () => {
@@ -135,10 +135,7 @@ describe('parse: tasks', () => {
 });
 
 describe('parse: path', () => {
-  it.each([
-    'path:Work x',
-    'path: Work x',
-  ])('%j', (query) => {
+  it.each(['path:Work x', 'path: Work x'])('%j', (query) => {
     expect(parse(query)).toEqual({ pathFilter: 'work', freeText: 'x' });
   });
 });
@@ -159,13 +156,19 @@ describe('parse: highlight', () => {
 describe('parse: properties', () => {
   it('reads unowned keys as lowercased properties', () => {
     expect(parse('author:rossi status:Draft')).toEqual({
-      metadataFilters: [{ key: 'author', value: 'rossi' }, { key: 'status', value: 'draft' }],
+      metadataFilters: [
+        { key: 'author', value: 'rossi' },
+        { key: 'status', value: 'draft' },
+      ],
       freeText: '',
     });
   });
 
   it('accepts a dash inside the key', () => {
-    expect(parse('reading-status:done')).toEqual({ metadataFilters: [{ key: 'reading-status', value: 'done' }], freeText: '' });
+    expect(parse('reading-status:done')).toEqual({
+      metadataFilters: [{ key: 'reading-status', value: 'done' }],
+      freeText: '',
+    });
   });
 
   it('leaves reserved keys to their own filter', () => {
@@ -187,7 +190,11 @@ describe('parse: negation', () => {
   });
 
   it('tells an excluded tag from a searched one', () => {
-    expect(parse('-#draft #keep')).toEqual({ tags: ['#keep'], negations: { extensions: [], tags: ['#draft'] }, freeText: '' });
+    expect(parse('-#draft #keep')).toEqual({
+      tags: ['#keep'],
+      negations: { extensions: [], tags: ['#draft'] },
+      freeText: '',
+    });
   });
 });
 
@@ -242,12 +249,19 @@ describe('parse: values', () => {
   });
 
   it('reads a key in any case', () => {
-    expect(parse('PATH:Work Highlight:x')).toEqual({ pathFilter: 'work', highlightFilter: { colours: [], word: 'x' }, freeText: '' });
+    expect(parse('PATH:Work Highlight:x')).toEqual({
+      pathFilter: 'work',
+      highlightFilter: { colours: [], word: 'x' },
+      freeText: '',
+    });
   });
 });
 
 describe('activeHints', () => {
-  const labels = (query: string) => SearchStrategyFactory.getInstance().activeHints(query).map(h => h.label);
+  const labels = (query: string) =>
+    SearchStrategyFactory.getInstance()
+      .activeHints(query)
+      .map((h) => h.label);
 
   it('switches on the chip of every Filter the query uses', () => {
     expect(labels('#tag pdf author:rossi')).toEqual(['#', 'pdf', 'author:']);
@@ -267,11 +281,19 @@ describe('activeHints', () => {
 });
 
 describe('filterRanges', () => {
-  const coloured = (query: string) => SearchStrategyFactory.getInstance().filterRanges(query)
-    .map(([start, end]) => query.slice(start, end));
+  const coloured = (query: string) =>
+    SearchStrategyFactory.getInstance()
+      .filterRanges(query)
+      .map(([start, end]) => query.slice(start, end));
 
   it('colours every Filter and leaves the free text alone', () => {
-    expect(coloured('canvas #proj ciao path: Work task:todo')).toEqual(['canvas', '#proj', 'path:', 'Work', 'task:todo']);
+    expect(coloured('canvas #proj ciao path: Work task:todo')).toEqual([
+      'canvas',
+      '#proj',
+      'path:',
+      'Work',
+      'task:todo',
+    ]);
   });
 
   it('colours a Filter half typed, whatever its value', () => {

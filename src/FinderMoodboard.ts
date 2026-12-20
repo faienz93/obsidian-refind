@@ -1,17 +1,17 @@
-import { ItemView, WorkspaceLeaf, TFile, Menu } from "obsidian";
-import { Finder, SearchOutcome, SearchResult, isCommand } from "./Finder";
-import { i18n } from "./const";
-import { CardUI } from "./component/Card/CardUI";
-import { SearchBar } from "./component/ui/SearchBar";
-import { SearchUIHelper } from "./SearchUIHelper";
-import { SearchHistory } from "./engine/SearchHistory";
-import { LatestSearch } from "./engine/LatestSearch";
-import { buildResultData } from "./engine/ResultData";
-import { HighlightColour } from "./engine/SearchStrategy";
-import { FilterColour } from "./component/ui/FilterColour";
-import { REFIND_ICON_ID } from "./RefindIcon";
+import { ItemView, WorkspaceLeaf, TFile, Menu } from 'obsidian';
+import { Finder, SearchOutcome, SearchResult, isCommand } from './Finder';
+import { i18n } from './const';
+import { CardUI } from './component/Card/CardUI';
+import { SearchBar } from './component/ui/SearchBar';
+import { SearchUIHelper } from './SearchUIHelper';
+import { SearchHistory } from './engine/SearchHistory';
+import { LatestSearch } from './engine/LatestSearch';
+import { buildResultData } from './engine/ResultData';
+import { HighlightColour } from './engine/SearchStrategy';
+import { FilterColour } from './component/ui/FilterColour';
+import { REFIND_ICON_ID } from './RefindIcon';
 
-export const FINDER_VIEW_TYPE = "better-finder-view";
+export const FINDER_VIEW_TYPE = 'better-finder-view';
 
 const PAGE_SIZE = 20;
 
@@ -40,7 +40,7 @@ export class FinderMoodboard extends ItemView {
   }
 
   getDisplayText(): string {
-    return "Refind";
+    return 'Refind';
   }
 
   getIcon(): string {
@@ -159,7 +159,7 @@ export class FinderMoodboard extends ItemView {
   private loadMoreItems(): void {
     const batch = this.allResults.slice(this.renderedCount, this.renderedCount + PAGE_SIZE);
 
-    batch.forEach(result => this.renderResult(result));
+    batch.forEach((result) => this.renderResult(result));
     this.renderedCount += batch.length;
 
     if (this.renderedCount < this.allResults.length) {

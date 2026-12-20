@@ -1,9 +1,9 @@
-import { App, TFile, Command, Notice, EventRef } from "obsidian";
-import { i18n } from "./const";
-import { SearchStrategyFactory, ParsedQuery } from "./engine/SearchStrategy";
-import { SearchIndex } from "./engine/SearchIndex";
-import { ModalItem } from "./component/Modal/ModalItem";
-import { HintsType } from "./component/ui/HintBar";
+import { App, TFile, Command, Notice, EventRef } from 'obsidian';
+import { i18n } from './const';
+import { SearchStrategyFactory, ParsedQuery } from './engine/SearchStrategy';
+import { SearchIndex } from './engine/SearchIndex';
+import { ModalItem } from './component/Modal/ModalItem';
+import { HintsType } from './component/ui/HintBar';
 
 export type SearchResult = TFile | Command;
 
@@ -32,12 +32,14 @@ export class Finder {
     this.app = app;
     this.allFiles = app.vault.getFiles();
 
-    const markDirty = () => { this.filesDirty = true; };
+    const markDirty = () => {
+      this.filesDirty = true;
+    };
 
     this.vaultEventRefs.push(
       app.vault.on('create', markDirty),
       app.vault.on('delete', markDirty),
-      app.vault.on('rename', markDirty),
+      app.vault.on('rename', markDirty)
     );
   }
 
@@ -59,7 +61,7 @@ export class Finder {
   }
 
   getActiveHints(query: string): string[] {
-    return this.factory.activeHints(query).map(h => h.label.toLowerCase());
+    return this.factory.activeHints(query).map((h) => h.label.toLowerCase());
   }
 
   getCommandSuggestions(searchText: string): Command[] {
@@ -71,9 +73,8 @@ export class Finder {
 
     const lowerSearch = searchText.toLowerCase();
 
-    return allCommands.filter(cmd =>
-      cmd.name.toLowerCase().includes(lowerSearch) ||
-      (cmd.id && cmd.id.toLowerCase().includes(lowerSearch))
+    return allCommands.filter(
+      (cmd) => cmd.name.toLowerCase().includes(lowerSearch) || (cmd.id && cmd.id.toLowerCase().includes(lowerSearch))
     );
   }
 
@@ -100,7 +101,7 @@ export class Finder {
   private dedupeByPath(files: TFile[]): TFile[] {
     const seen = new Set<string>();
 
-    return files.filter(file => {
+    return files.filter((file) => {
       if (seen.has(file.path)) return false;
 
       seen.add(file.path);
@@ -122,15 +123,17 @@ export class Finder {
     const hotkeys = (this.app as any).hotkeyManager.getHotkeys(command.id);
 
     if (hotkeys && hotkeys.length > 0) {
-      const hotkeyText = hotkeys.map((hk: any) => {
-        const modifiers = [];
+      const hotkeyText = hotkeys
+        .map((hk: any) => {
+          const modifiers = [];
 
-        if (hk.modifiers.includes('Mod')) modifiers.push('Ctrl');
-        if (hk.modifiers.includes('Shift')) modifiers.push('Shift');
-        if (hk.modifiers.includes('Alt')) modifiers.push('Alt');
+          if (hk.modifiers.includes('Mod')) modifiers.push('Ctrl');
+          if (hk.modifiers.includes('Shift')) modifiers.push('Shift');
+          if (hk.modifiers.includes('Alt')) modifiers.push('Alt');
 
-        return [...modifiers, hk.key].join('+');
-      }).join(', ');
+          return [...modifiers, hk.key].join('+');
+        })
+        .join(', ');
 
       item.setHotkey(hotkeyText);
     }
@@ -151,7 +154,7 @@ export class Finder {
       '',
       `> ${i18n.exportQuery}: \`${query || '—'}\` — ${files.length} ${i18n.results} — ${now.toLocaleString()}`,
       '',
-      ...files.map(f => `- [[${f.path}|${f.basename}]] — ${new Date(f.stat.mtime).toLocaleDateString()}`),
+      ...files.map((f) => `- [[${f.path}|${f.basename}]] — ${new Date(f.stat.mtime).toLocaleDateString()}`),
     ];
     const filename = `${i18n.exportTitle} ${now.toISOString().slice(0, 19).replace(/[T:]/g, '-')}.md`;
 

@@ -1,8 +1,8 @@
-import { App, TFile } from "obsidian";
-import { escapeRegExp } from "../escapeRegExp";
-import { isNote } from "../file-type/note";
-import { getFileText } from "../fileText";
-import { HighlightColour, HighlightCriterion, QueryReader, QueryToken } from "./types";
+import { App, TFile } from 'obsidian';
+import { escapeRegExp } from '../escapeRegExp';
+import { isNote } from '../file-type/note';
+import { getFileText } from '../fileText';
+import { HighlightColour, HighlightCriterion, QueryReader, QueryToken } from './types';
 
 export interface Highlight {
   line: number;
@@ -14,8 +14,18 @@ export interface Highlight {
 
 // Obsidian writes the circle and reads the square as well.
 const COLOUR_BY_EMOJI: Record<string, HighlightColour> = {
-  '🔴': 'red', '🟠': 'orange', '🟡': 'yellow', '🟢': 'green', '🔵': 'blue', '🟣': 'purple',
-  '🟥': 'red', '🟧': 'orange', '🟨': 'yellow', '🟩': 'green', '🟦': 'blue', '🟪': 'purple',
+  '🔴': 'red',
+  '🟠': 'orange',
+  '🟡': 'yellow',
+  '🟢': 'green',
+  '🔵': 'blue',
+  '🟣': 'purple',
+  '🟥': 'red',
+  '🟧': 'orange',
+  '🟨': 'yellow',
+  '🟩': 'green',
+  '🟦': 'blue',
+  '🟪': 'purple',
 };
 
 export const COLOURS: HighlightColour[] = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
@@ -26,7 +36,7 @@ export function isHighlightColour(value: string): value is HighlightColour {
 
 const COLOUR_BY_KEY: Record<string, HighlightColour | undefined> = {
   highlight: undefined,
-  ...Object.fromEntries(COLOURS.map(colour => [`highlight-${colour}`, colour])),
+  ...Object.fromEntries(COLOURS.map((colour) => [`highlight-${colour}`, colour])),
 };
 
 /** The colour a Highlight's text opens with, and the text without its emoji. */
@@ -47,13 +57,13 @@ const INLINE_CODE = /(?<!`)(`+)(?!`)[^]*?(?<!`)\1(?!`)/g;
 
 /** The line with its inline code hidden, offsets unchanged: a Highlight around inline code is still one. */
 function withoutInlineCode(lineText: string): string {
-  return lineText.replace(INLINE_CODE, code => 'x'.repeat(code.length));
+  return lineText.replace(INLINE_CODE, (code) => 'x'.repeat(code.length));
 }
 
 function linesOutsideCode(content: string): string[] {
   let fence: string | null = null;
 
-  return content.split('\n').map(lineText => {
+  return content.split('\n').map((lineText) => {
     const run = FENCE.exec(lineText)?.[1];
 
     if (fence) {
@@ -81,14 +91,15 @@ export function highlightsIn(content: string): Highlight[] {
 
   return linesOutsideCode(content).flatMap((outsideCode, line) =>
     [...outsideCode.matchAll(HIGHLIGHT)]
-      .filter(match => match[1].trim().length > 0)
-      .map(match => {
+      .filter((match) => match[1].trim().length > 0)
+      .map((match) => {
         const start = match.index ?? 0;
         const end = start + match[0].length;
 
         // The text comes from the line itself: inline code inside a Highlight stays.
         return { line, ...colourOf(lines[line].slice(start + 2, end - 2)), start, end };
-      }));
+      })
+  );
 }
 
 export function matchesHighlight(highlight: Highlight, criterion: HighlightCriterion): boolean {
@@ -126,17 +137,19 @@ export class HighlightFilter extends QueryReader<'highlightFilter'> {
   async filterAsync(files: TFile[], criterion: HighlightCriterion | undefined, app: App): Promise<TFile[]> {
     if (!criterion) return files;
 
-    const notes = files.filter(file => isNote(app, file));
-    const kept = await Promise.all(notes.map(async (file) => {
-      try {
-        const text = await getFileText(app, file);
+    const notes = files.filter((file) => isNote(app, file));
+    const kept = await Promise.all(
+      notes.map(async (file) => {
+        try {
+          const text = await getFileText(app, file);
 
-        return text !== null && highlightsIn(text).some(highlight => matchesHighlight(highlight, criterion));
-      } catch {
-        // Unreadable file: skip it.
-        return false;
-      }
-    }));
+          return text !== null && highlightsIn(text).some((highlight) => matchesHighlight(highlight, criterion));
+        } catch {
+          // Unreadable file: skip it.
+          return false;
+        }
+      })
+    );
 
     return notes.filter((_, i) => kept[i]);
   }

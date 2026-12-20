@@ -1,12 +1,12 @@
-import { App } from "obsidian";
-import { HintBar } from "./component/ui/HintBar";
-import { HintBarSub } from "./component/ui/HintBarSub";
-import { TagsPreview } from "./component/ui/TagsPreview";
-import { DATE_VALUES, DATE_VALUE_PATTERN } from "./engine/search-filters/DateFilter";
-import { COLOURS, isHighlightColour } from "./engine/search-filters/HighlightFilter";
-import { HighlightColour, SearchStrategyFactory } from "./engine/SearchStrategy";
-import { Finder } from "./Finder";
-import { i18n } from "./const";
+import { App } from 'obsidian';
+import { HintBar } from './component/ui/HintBar';
+import { HintBarSub } from './component/ui/HintBarSub';
+import { TagsPreview } from './component/ui/TagsPreview';
+import { DATE_VALUES, DATE_VALUE_PATTERN } from './engine/search-filters/DateFilter';
+import { COLOURS, isHighlightColour } from './engine/search-filters/HighlightFilter';
+import { HighlightColour, SearchStrategyFactory } from './engine/SearchStrategy';
+import { Finder } from './Finder';
+import { i18n } from './const';
 
 export interface SearchUICallbacks {
   onHintClick: (label: string) => void;
@@ -30,7 +30,7 @@ export class SearchUIHelper {
 
   private buildUI(containerEl: HTMLElement, callbacks: Partial<SearchUICallbacks>) {
     this.hintBar = new HintBar(containerEl);
-    this.core.hints.forEach(hint => {
+    this.core.hints.forEach((hint) => {
       this.hintBar.addHint(hint, (label) => {
         callbacks.onHintClick?.(label);
       });
@@ -41,13 +41,14 @@ export class SearchUIHelper {
     });
     // The values come from the logic (DateFilter), not from the component: relative keywords and
     // the current year, plus the placeholder of the absolute format.
-    this.subHintBar.setContent(
-      [...DATE_VALUES, String(new Date().getFullYear())],
-      i18n.dateFormatPlaceholder
+    this.subHintBar.setContent([...DATE_VALUES, String(new Date().getFullYear())], i18n.dateFormatPlaceholder);
+    this.colourBar = new HintBarSub(
+      containerEl,
+      (value) => {
+        if (isHighlightColour(value)) callbacks.onHighlightColourClick?.(value);
+      },
+      'highlight-value-chips'
     );
-    this.colourBar = new HintBarSub(containerEl, (value) => {
-      if (isHighlightColour(value)) callbacks.onHighlightColourClick?.(value);
-    }, 'highlight-value-chips');
     this.colourBar.setContent(COLOURS);
   }
 
@@ -76,7 +77,7 @@ export class SearchUIHelper {
    */
   static toggleFilter(query: string, label: string): string {
     const factory = SearchStrategyFactory.getInstance();
-    const isLit = factory.activeHints(query).some(hint => hint.label === label);
+    const isLit = factory.activeHints(query).some((hint) => hint.label === label);
 
     if (isLit) {
       const kept = factory.withoutFilter(query, label);
@@ -99,9 +100,9 @@ export class SearchUIHelper {
     if (!criterion) return query;
 
     const colours = criterion.colours.includes(colour)
-      ? criterion.colours.filter(c => c !== colour)
+      ? criterion.colours.filter((c) => c !== colour)
       : [...criterion.colours, colour];
-    const keys = colours.length ? colours.map(c => `highlight-${c}:`) : ['highlight:'];
+    const keys = colours.length ? colours.map((c) => `highlight-${c}:`) : ['highlight:'];
     const word = criterion.word ?? '';
     const value = /\s/.test(word) ? `"${word}"` : word;
     // The word goes on the last key: a bare key before another key has no free word to take.
@@ -113,7 +114,10 @@ export class SearchUIHelper {
 
   /** The query with `token` appended after its last word, or null when the query already holds it. */
   static appendToken(query: string, token: string): string | null {
-    const current = query.split(' ').filter((w, i, arr) => w || i < arr.length - 1).join(' ');
+    const current = query
+      .split(' ')
+      .filter((w, i, arr) => w || i < arr.length - 1)
+      .join(' ');
 
     if (current.toLowerCase().includes(token.toLowerCase())) return null;
 

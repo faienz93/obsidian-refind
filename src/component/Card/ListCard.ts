@@ -1,6 +1,6 @@
-import { ResultData } from "../../engine/ResultData";
-import { ModalItem } from "../Modal/ModalItem";
-import { Body } from "../ui/Body";
+import { ResultData } from '../../engine/ResultData';
+import { ModalItem } from '../Modal/ModalItem';
+import { Body } from '../ui/Body';
 
 export class ListCard {
   private item: ModalItem;
@@ -26,10 +26,7 @@ export class ListCard {
       title.addTypeIcon(typeIcon);
     }
 
-    this.item.setMetadata(
-      new Date(file.stat.mtime).toLocaleDateString(),
-      file.parent?.path || '/'
-    );
+    this.item.setMetadata(new Date(file.stat.mtime).toLocaleDateString(), file.parent?.path || '/');
 
     this.body.drawInItem(data, this.item);
     this.item.setTags(tags, searchedTags);

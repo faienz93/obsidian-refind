@@ -1,12 +1,12 @@
-import { App, TFile } from "obsidian";
-import { Finder, SearchResult } from "../src/Finder";
-import { SearchIndex } from "../src/engine/SearchIndex";
-import { XbergExtractor } from "../src/engine/XbergExtractor";
-import { isBase } from "../src/engine/file-type/base";
-import { isCanvas } from "../src/engine/file-type/canvas";
-import { isExcalidraw } from "../src/engine/file-type/excalidraw";
-import { isJson } from "../src/engine/file-type/json";
-import { fakeApp, fakeExtraction, FakeNote, resetCommonCaches } from "./helpers/fakeVault";
+import { App, TFile } from 'obsidian';
+import { Finder, SearchResult } from '../src/Finder';
+import { SearchIndex } from '../src/engine/SearchIndex';
+import { XbergExtractor } from '../src/engine/XbergExtractor';
+import { isBase } from '../src/engine/file-type/base';
+import { isCanvas } from '../src/engine/file-type/canvas';
+import { isExcalidraw } from '../src/engine/file-type/excalidraw';
+import { isJson } from '../src/engine/file-type/json';
+import { fakeApp, fakeExtraction, FakeNote, resetCommonCaches } from './helpers/fakeVault';
 
 // Matching belongs to MiniSearch itself, so this file uses the real one.
 jest.mock('minisearch', () => ({
@@ -14,7 +14,7 @@ jest.mock('minisearch', () => ({
   default: jest.requireActual('../node_modules/minisearch/dist/cjs/index.cjs'),
 }));
 
-const paths = (results: SearchResult[]) => results.map(r => (r as TFile).path).sort();
+const paths = (results: SearchResult[]) => results.map((r) => (r as TFile).path).sort();
 
 const board = { nodes: [{ id: 'a1', type: 'text', text: 'ciao a tutti', x: 0, y: 0 }], edges: [] };
 
@@ -60,17 +60,20 @@ describe('Filters only narrow: free text is matched the same way whatever the fi
     ['base', (_: App, f: TFile) => isBase(f)],
     ['image', (_: App, f: TFile) => f.extension === 'png'],
     ['excalidraw', isExcalidraw],
-  ])('%s with free text returns exactly the files of that type the free text alone returns', async (filter, isOfTypeIn) => {
-    const app = fakeApp(VAULT);
-    const finder = await finderWithIndex(app);
-    const isOfType = (f: TFile) => isOfTypeIn(app, f);
+  ])(
+    '%s with free text returns exactly the files of that type the free text alone returns',
+    async (filter, isOfTypeIn) => {
+      const app = fakeApp(VAULT);
+      const finder = await finderWithIndex(app);
+      const isOfType = (f: TFile) => isOfTypeIn(app, f);
 
-    const alone = (await finder.getResults(FREE_TEXT)).results as TFile[];
-    const filtered = await finder.getResults(`${filter} ${FREE_TEXT}`);
+      const alone = (await finder.getResults(FREE_TEXT)).results as TFile[];
+      const filtered = await finder.getResults(`${filter} ${FREE_TEXT}`);
 
-    expect(alone.filter(isOfType).length).toBeGreaterThan(0);
-    expect(paths(filtered.results)).toEqual(paths(alone.filter(isOfType)));
-  });
+      expect(alone.filter(isOfType).length).toBeGreaterThan(0);
+      expect(paths(filtered.results)).toEqual(paths(alone.filter(isOfType)));
+    }
+  );
 
   it('-canvas with free text returns what the free text alone returns minus the canvases', async () => {
     const finder = await finderWithIndex(fakeApp(VAULT));
@@ -79,7 +82,7 @@ describe('Filters only narrow: free text is matched the same way whatever the fi
     const negated = await finder.getResults(`-canvas ${FREE_TEXT}`);
 
     expect(alone.some(isCanvas)).toBe(true);
-    expect(paths(negated.results)).toEqual(paths(alone.filter(f => !isCanvas(f))));
+    expect(paths(negated.results)).toEqual(paths(alone.filter((f) => !isCanvas(f))));
   });
 
   describe('every other filter narrows the matches of the free text alone', () => {
@@ -94,7 +97,11 @@ describe('Filters only narrow: free text is matched the same way whatever the fi
         },
       },
       'home/dropped.md': { content: 'ciao a tutti', mtime: 0, cache: {} },
-      'work/unrelated.md': { content: 'pasta', mtime: Date.now(), cache: { tags: ['#project'], frontmatter: { status: 'draft' } } },
+      'work/unrelated.md': {
+        content: 'pasta',
+        mtime: Date.now(),
+        cache: { tags: ['#project'], frontmatter: { status: 'draft' } },
+      },
     };
 
     it.each([

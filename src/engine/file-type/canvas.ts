@@ -1,4 +1,4 @@
-import { TFile } from "obsidian";
+import { TFile } from 'obsidian';
 
 export interface CanvasNode {
   type?: string;
@@ -38,7 +38,7 @@ export class Canvas {
    * are not words anybody wrote.
    */
   get text(): string {
-    const texts = [...this.nodes.map(node => this.nodeText(node)), ...this.edges.map(edge => edge?.label)];
+    const texts = [...this.nodes.map((node) => this.nodeText(node)), ...this.edges.map((edge) => edge?.label)];
 
     return texts.filter((text): text is string => typeof text === 'string' && text !== '').join('\n');
   }
