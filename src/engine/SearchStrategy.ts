@@ -23,11 +23,19 @@ import {
   PathFilter,
   ExcalidrawFilter,
   HighlightFilter,
+  CodeFilter,
   NegationFilter,
   MetadataFilter,
 } from './search-filters';
 
-export type { ParsedQuery, DateRange, TaskStatus, HighlightCriterion, HighlightColour } from './search-filters';
+export type {
+  ParsedQuery,
+  DateRange,
+  TaskStatus,
+  HighlightCriterion,
+  HighlightColour,
+  CodeCriterion,
+} from './search-filters';
 export { SearchFilter } from './search-filters';
 
 export interface FreeTextResults {
@@ -81,6 +89,7 @@ export class SearchStrategyFactory {
   private readonly task = new TaskFilter();
   private readonly path = new PathFilter();
   private readonly highlightFilter = new HighlightFilter();
+  private readonly codeFilter = new CodeFilter();
   private readonly metadata = new MetadataFilter();
 
   /** Every Filter that reads tokens. A `key:value` whose key none of them owns is a property. */
@@ -99,11 +108,12 @@ export class SearchStrategyFactory {
     this.task,
     this.path,
     this.highlightFilter,
+    this.codeFilter,
   ];
 
   /**
-   * Applied in turn to the files. Highlight and the title Scope are not here: highlight reads file
-   * contents, so it narrows asynchronously before the free text; the title Scope narrows it.
+   * Applied in turn to the files. Highlight, code and the title Scope are not here: highlight and code
+   * read file contents, so they narrow asynchronously before the free text; the title Scope narrows it.
    */
   private readonly narrowings: Array<Narrowing<QueryField>> = [
     this.tags,
@@ -151,6 +161,7 @@ export class SearchStrategyFactory {
       this.negation,
       this.metadata,
       this.highlightFilter,
+      this.codeFilter,
     ];
   }
 
@@ -185,6 +196,10 @@ export class SearchStrategyFactory {
     // Reads file contents, so it narrows here, asynchronously, before the free text runs.
     if (parsed.highlightFilter) {
       files = await this.highlightFilter.filterAsync(files, parsed.highlightFilter, app);
+    }
+
+    if (parsed.codeFilter) {
+      files = await this.codeFilter.filterAsync(files, parsed.codeFilter, app);
     }
 
     if (!parsed.freeText) {

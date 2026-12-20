@@ -12,6 +12,7 @@ export interface ParsedQuery {
   taskFilter?: TaskStatus;
   pathFilter?: string;
   highlightFilter?: HighlightCriterion;
+  codeFilter?: CodeCriterion;
   negations?: { extensions: string[]; tags: string[] };
   metadataFilters?: Array<{ key: string; value: string }>;
   freeText: string;
@@ -77,5 +78,14 @@ export type HighlightColour = 'red' | 'orange' | 'yellow' | 'green' | 'blue' | '
  */
 export interface HighlightCriterion {
   colours: HighlightColour[];
+  word?: string;
+}
+
+/**
+ * What the code filter asks for: present means the note needs code; `languages` narrows it to fenced
+ * blocks in those languages (empty: any code, inline included); `word`, when set, must sit inside it.
+ */
+export interface CodeCriterion {
+  languages: string[];
   word?: string;
 }
