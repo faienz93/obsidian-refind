@@ -1,6 +1,6 @@
-import "./HintBar.css";
+import './HintBar.css';
 
-export type HintsType = { label: string, desc: string }
+export type HintsType = { label: string; desc: string };
 
 export class HintChip {
   private chip: HTMLElement;
@@ -32,6 +32,6 @@ export class HintBar {
   }
 
   highlightChips(activeLabels: string[]): void {
-    this.chips.forEach(chip => chip.setActive(activeLabels.includes(chip.label)));
+    this.chips.forEach((chip) => chip.setActive(activeLabels.includes(chip.label)));
   }
 }

@@ -1,7 +1,7 @@
-import { App, TFile } from "obsidian";
-import { i18n } from "src/const";
-import { isExcalidraw } from "../file-type/excalidraw";
-import { Narrowing, QueryReader, QueryToken } from "./types";
+import { App, TFile } from 'obsidian';
+import { i18n } from 'src/const';
+import { isExcalidraw } from '../file-type/excalidraw';
+import { Narrowing, QueryReader, QueryToken } from './types';
 
 export abstract class FileTypeFilter extends QueryReader<'fileTypes'> {
   abstract readonly label: string;
@@ -22,14 +22,14 @@ export class FileTypeGroup implements Narrowing<'fileTypes'> {
   readonly field = 'fileTypes';
 
   filter(files: TFile[], types: string[], app: App): TFile[] {
-    const results = types.includes('excalidraw') ? files.filter(file => isExcalidraw(app, file)) : files;
-    const extensions = types.filter(t => t !== 'excalidraw');
+    const results = types.includes('excalidraw') ? files.filter((file) => isExcalidraw(app, file)) : files;
+    const extensions = types.filter((t) => t !== 'excalidraw');
 
     if (extensions.length === 0) {
       return results;
     }
 
-    return results.filter(f => extensions.some(ext => f.extension === ext.slice(1)));
+    return results.filter((f) => extensions.some((ext) => f.extension === ext.slice(1)));
   }
 }
 

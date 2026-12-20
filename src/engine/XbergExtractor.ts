@@ -1,7 +1,7 @@
-import { execFile } from "child_process";
-import { App, FileSystemAdapter, TFile } from "obsidian";
-import { SearchIndex } from "./SearchIndex";
-import { CommonCache } from "./CommonCache";
+import { execFile } from 'child_process';
+import { App, FileSystemAdapter, TFile } from 'obsidian';
+import { SearchIndex } from './SearchIndex';
+import { CommonCache } from './CommonCache';
 
 const PDF_EXTENSIONS = ['pdf'];
 const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
@@ -95,7 +95,7 @@ export class XbergExtractor implements CommonCache {
 
     await this.loadCache();
 
-    const files = this.app.vault.getFiles().filter(f => this.handles(f));
+    const files = this.app.vault.getFiles().filter((f) => this.handles(f));
     const searchIndex = SearchIndex.getInstance(this.app);
 
     for (const file of files) {
@@ -227,7 +227,9 @@ export class XbergExtractor implements CommonCache {
     const text = await new Promise<string | null>((resolve) => {
       // NOTE: confirm the CLI flags against the Xberg docs on first real use
       // (the project is moving from kreuzberg to xberg).
-      execFile(this.binary as string, ['extract', fullPath, '--format', 'json'],
+      execFile(
+        this.binary as string,
+        ['extract', fullPath, '--format', 'json'],
         { timeout: EXTRACT_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 },
         (error, stdout) => {
           if (error) {
@@ -238,7 +240,8 @@ export class XbergExtractor implements CommonCache {
           }
 
           resolve(this.parseOutput(stdout));
-        });
+        }
+      );
     });
 
     if (text) {

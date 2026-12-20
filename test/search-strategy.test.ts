@@ -1,5 +1,5 @@
-import { SearchStrategyFactory } from "../src/engine/SearchStrategy";
-import { SearchUIHelper } from "../src/SearchUIHelper";
+import { SearchStrategyFactory } from '../src/engine/SearchStrategy';
+import { SearchUIHelper } from '../src/SearchUIHelper';
 
 describe('SearchStrategyFactory.parse', () => {
   const factory = SearchStrategyFactory.getInstance();
@@ -65,8 +65,9 @@ describe('SearchUIHelper.toggleDateValue', () => {
   });
 
   it('leaves the free text around the token alone', () => {
-    expect(SearchUIHelper.toggleDateValue('spring created:today note', 'yesterday'))
-      .toBe('spring created:yesterday note');
+    expect(SearchUIHelper.toggleDateValue('spring created:today note', 'yesterday')).toBe(
+      'spring created:yesterday note'
+    );
   });
 
   it('leaves a query without a date field unchanged', () => {
@@ -101,8 +102,11 @@ describe('SearchUIHelper.toggleFilter', () => {
   });
 
   it('lights the highlight: chip for a colour key alone', () => {
-    expect(SearchStrategyFactory.getInstance().activeHints('highlight-purple: x').map(h => h.label))
-      .toEqual(['highlight:']);
+    expect(
+      SearchStrategyFactory.getInstance()
+        .activeHints('highlight-purple: x')
+        .map((h) => h.label)
+    ).toEqual(['highlight:']);
   });
 
   it('removes every tag, and only tags', () => {
@@ -114,8 +118,9 @@ describe('SearchUIHelper.toggleFilter', () => {
   });
 
   it('removes a date Filter with its value, and leaves the other date field', () => {
-    expect(SearchUIHelper.toggleFilter('created:today modified:yesterday note', 'created:'))
-      .toBe('modified:yesterday note ');
+    expect(SearchUIHelper.toggleFilter('created:today modified:yesterday note', 'created:')).toBe(
+      'modified:yesterday note '
+    );
     expect(SearchUIHelper.toggleFilter('created: note', 'created:')).toBe('note ');
   });
 
@@ -142,13 +147,16 @@ describe('SearchUIHelper.toggleHighlightColour', () => {
   it('adds a second colour alongside the first, keeping the word', () => {
     const twoColours = SearchUIHelper.toggleHighlightColour('highlight-red:kafka', 'blue');
 
-    expect(SearchStrategyFactory.getInstance().parse(twoColours).highlightFilter)
-      .toEqual({ colours: ['red', 'blue'], word: 'kafka' });
+    expect(SearchStrategyFactory.getInstance().parse(twoColours).highlightFilter).toEqual({
+      colours: ['red', 'blue'],
+      word: 'kafka',
+    });
   });
 
   it('removes a lit colour and keeps the others', () => {
-    expect(SearchUIHelper.toggleHighlightColour('highlight-red: highlight-blue:kafka', 'red'))
-      .toBe('highlight-blue:kafka ');
+    expect(SearchUIHelper.toggleHighlightColour('highlight-red: highlight-blue:kafka', 'red')).toBe(
+      'highlight-blue:kafka '
+    );
   });
 
   it('falls back to highlight: with the word when the last colour goes', () => {
@@ -166,8 +174,9 @@ describe('SearchUIHelper.toggleHighlightColour', () => {
   });
 
   it('keeps a phrase whole, and a word a bare key took with a space', () => {
-    expect(SearchUIHelper.toggleHighlightColour('highlight:"event sourcing"', 'red'))
-      .toBe('highlight-red:"event sourcing" ');
+    expect(SearchUIHelper.toggleHighlightColour('highlight:"event sourcing"', 'red')).toBe(
+      'highlight-red:"event sourcing" '
+    );
     expect(SearchUIHelper.toggleHighlightColour('Highlight: kafka', 'purple')).toBe('highlight-purple:kafka ');
   });
 

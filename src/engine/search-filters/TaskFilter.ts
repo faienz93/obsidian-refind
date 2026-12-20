@@ -1,6 +1,6 @@
-import { App, TFile } from "obsidian";
-import { isMarkdown } from "../file-type/note";
-import { QueryToken, SearchFilter, TaskStatus } from "./types";
+import { App, TFile } from 'obsidian';
+import { isMarkdown } from '../file-type/note';
+import { QueryToken, SearchFilter, TaskStatus } from './types';
 
 export function isDoneTask(task: string | undefined): boolean {
   return task === 'x' || task === 'X';
@@ -31,20 +31,24 @@ export class TaskFilter extends SearchFilter<'taskFilter'> {
   filter(files: TFile[], taskFilter: TaskStatus | undefined, app: App): TFile[] {
     if (!taskFilter) return files;
 
-    return files.filter(file => {
+    return files.filter((file) => {
       if (!isMarkdown(file)) return false;
       const cache = app.metadataCache.getFileCache(file);
 
       if (!cache?.listItems) return false;
-      const tasks = cache.listItems.filter(item => item.task);
+      const tasks = cache.listItems.filter((item) => item.task);
 
       if (tasks.length === 0) return false;
 
       switch (taskFilter) {
-        case 'all': return true;
-        case 'todo': return tasks.some(t => !isDoneTask(t.task));
-        case 'done': return tasks.some(t => isDoneTask(t.task));
-        default: return true;
+        case 'all':
+          return true;
+        case 'todo':
+          return tasks.some((t) => !isDoneTask(t.task));
+        case 'done':
+          return tasks.some((t) => isDoneTask(t.task));
+        default:
+          return true;
       }
     });
   }

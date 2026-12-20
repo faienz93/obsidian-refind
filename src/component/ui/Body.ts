@@ -1,12 +1,19 @@
-import { App, Component, setIcon } from "obsidian";
-import { i18n } from "../../const";
-import { ResultData } from "../../engine/ResultData";
-import { getFileText } from "../../engine/fileText";
-import { bodyText, HighlightPassage, MAX_HIGHLIGHTS, MAX_TASK_LINES, Passage, TaskText } from "../../engine/occurrences";
-import { ModalItem } from "../Modal/ModalItem";
-import { ImagePreview } from "./ImagePreview";
-import { VisibilityWatcher } from "./VisibilityWatcher";
-import "./Body.css";
+import { App, Component, setIcon } from 'obsidian';
+import { i18n } from '../../const';
+import { ResultData } from '../../engine/ResultData';
+import { getFileText } from '../../engine/fileText';
+import {
+  bodyText,
+  HighlightPassage,
+  MAX_HIGHLIGHTS,
+  MAX_TASK_LINES,
+  Passage,
+  TaskText,
+} from '../../engine/occurrences';
+import { ModalItem } from '../Modal/ModalItem';
+import { ImagePreview } from './ImagePreview';
+import { VisibilityWatcher } from './VisibilityWatcher';
+import './Body.css';
 
 /** An Item clips its Occurrences to two lines; a Card shows them all and scrolls. */
 type BodyLayout = 'item' | 'card';
@@ -18,7 +25,10 @@ type BodyLayout = 'item' | 'card';
 export class Body {
   private visibility = new VisibilityWatcher();
 
-  constructor(private app: App, private component: Component) {}
+  constructor(
+    private app: App,
+    private component: Component
+  ) {}
 
   public reset(): void {
     this.visibility.reset();
@@ -38,15 +48,24 @@ export class Body {
   public drawInCard(data: ResultData, cardEl: HTMLElement): void {
     const textEl = hasText(data) ? cardEl.createDiv({ cls: 'body-card-text' }) : null;
     const previewEl = data.renderPreview ? cardEl.createDiv({ cls: 'finder-view-preview' }) : null;
-    const onOccurrencesOrHighlightsDrawn = textEl && data.offersPreview ? () => this.addPreviewToggle(data, cardEl, textEl) : undefined;
+    const onOccurrencesOrHighlightsDrawn =
+      textEl && data.offersPreview ? () => this.addPreviewToggle(data, cardEl, textEl) : undefined;
 
-    this.drawWhenVisible(cardEl, data, 'card', textEl, previewEl, (emptyEl) => {
-      const el = createDiv({ cls: 'finder-view-preview' });
+    this.drawWhenVisible(
+      cardEl,
+      data,
+      'card',
+      textEl,
+      previewEl,
+      (emptyEl) => {
+        const el = createDiv({ cls: 'finder-view-preview' });
 
-      emptyEl.replaceWith(el);
+        emptyEl.replaceWith(el);
 
-      return el;
-    }, onOccurrencesOrHighlightsDrawn);
+        return el;
+      },
+      onOccurrencesOrHighlightsDrawn
+    );
   }
 
   /** The Preview is drawn on the first click and kept; the Card is rebuilt, so reset, by the next search. */
@@ -93,7 +112,13 @@ export class Body {
 
     this.visibility.watch(watchedEl, () => {
       if (textEl) {
-        this.drawTextOrPreview(data, textEl, layout, previewEl ? null : previewInsteadOf, onOccurrencesOrHighlightsDrawn).catch(console.error);
+        this.drawTextOrPreview(
+          data,
+          textEl,
+          layout,
+          previewEl ? null : previewInsteadOf,
+          onOccurrencesOrHighlightsDrawn
+        ).catch(console.error);
       }
 
       if (previewEl) this.drawPreview(data, previewEl).catch(console.error);
@@ -185,9 +210,9 @@ export class Body {
   private drawPassages(el: HTMLElement, passages: Passage[]): void {
     const occurrencesEl = el.createDiv({ cls: 'body-occurrences' });
     const box = occurrencesEl.createDiv({ cls: 'body-passages' });
-    const passageEls = passages.map(passage => appendPassage(box.createSpan({ cls: 'body-passage' }), passage));
+    const passageEls = passages.map((passage) => appendPassage(box.createSpan({ cls: 'body-passage' }), passage));
     // The box is the offset parent and clips at two lines: a passage starting below them is hidden.
-    const hidden = passageEls.filter(passageEl => passageEl.offsetTop >= box.clientHeight).length;
+    const hidden = passageEls.filter((passageEl) => passageEl.offsetTop >= box.clientHeight).length;
 
     if (hidden > 0) {
       occurrencesEl.createSpan({ cls: 'body-more', text: `+${hidden}` });
@@ -264,10 +289,14 @@ function appendHighlightPassage(el: HTMLElement, passage: HighlightPassage): voi
 
   for (const highlight of passage.highlights) {
     appendText(el, pos, highlight.start);
-    appendText(el.createEl('mark', {
-      cls: ['snippet-highlight', 'body-highlight-text'],
-      attr: highlight.colour ? { 'data-highlight': highlight.colour } : {},
-    }), highlight.start, highlight.end);
+    appendText(
+      el.createEl('mark', {
+        cls: ['snippet-highlight', 'body-highlight-text'],
+        attr: highlight.colour ? { 'data-highlight': highlight.colour } : {},
+      }),
+      highlight.start,
+      highlight.end
+    );
     pos = highlight.end;
   }
 

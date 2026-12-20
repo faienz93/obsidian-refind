@@ -1,9 +1,9 @@
-import { App } from "obsidian";
-import { TaskFilter } from "../src/engine/search-filters/TaskFilter";
-import { TagsFilter } from "../src/engine/search-filters/TagsFilter";
-import { NegationFilter } from "../src/engine/search-filters/NegationFilter";
-import { MetadataFilter } from "../src/engine/search-filters/MetadataFilter";
-import { fakeApp, fakeFile } from "./helpers/fakeVault";
+import { App } from 'obsidian';
+import { TaskFilter } from '../src/engine/search-filters/TaskFilter';
+import { TagsFilter } from '../src/engine/search-filters/TagsFilter';
+import { NegationFilter } from '../src/engine/search-filters/NegationFilter';
+import { MetadataFilter } from '../src/engine/search-filters/MetadataFilter';
+import { fakeApp, fakeFile } from './helpers/fakeVault';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -22,9 +22,9 @@ describe('TaskFilter', () => {
       'done.md': { listItems: [{ task: 'x' }] },
     });
 
-    expect(filter.filter(files, 'all', app).map(f => f.path)).toEqual(['con-todo.md', 'done.md']);
-    expect(filter.filter(files, 'todo', app).map(f => f.path)).toEqual(['con-todo.md']);
-    expect(filter.filter(files, 'done', app).map(f => f.path)).toEqual(['done.md']);
+    expect(filter.filter(files, 'all', app).map((f) => f.path)).toEqual(['con-todo.md', 'done.md']);
+    expect(filter.filter(files, 'todo', app).map((f) => f.path)).toEqual(['con-todo.md']);
+    expect(filter.filter(files, 'done', app).map((f) => f.path)).toEqual(['done.md']);
   });
 });
 
@@ -38,7 +38,7 @@ describe('TagsFilter', () => {
       'b.md': { tags: ['#prompt-engineering'] },
     });
 
-    expect(filter.filter(files, ['#prompt'], app).map(f => f.path)).toEqual(['a.md']);
+    expect(filter.filter(files, ['#prompt'], app).map((f) => f.path)).toEqual(['a.md']);
   });
 
   it('matches the hierarchy with a slash (#tag/child)', () => {
@@ -62,7 +62,7 @@ describe('TagsFilter', () => {
       'archiviato.md': { tags: ['#archive'] },
     });
 
-    expect(filter.excludeArchived(files, [], app).map(f => f.path)).toEqual(['vivo.md']);
+    expect(filter.excludeArchived(files, [], app).map((f) => f.path)).toEqual(['vivo.md']);
     expect(filter.excludeArchived(files, ['#archive'], app)).toHaveLength(2);
   });
 });
@@ -79,7 +79,7 @@ describe('NegationFilter', () => {
 
     const result = filter.filter(files, { extensions: ['png'], tags: ['#draft'] }, app);
 
-    expect(result.map(f => f.path)).toEqual(['nota.md']);
+    expect(result.map((f) => f.path)).toEqual(['nota.md']);
   });
 });
 
@@ -96,6 +96,6 @@ describe('MetadataFilter', () => {
 
     const result = filter.filter(files, [{ key: 'author', value: 'rossi' }], app);
 
-    expect(result.map(f => f.path)).toEqual(['a.md', 'b.md']);
+    expect(result.map((f) => f.path)).toEqual(['a.md', 'b.md']);
   });
 });

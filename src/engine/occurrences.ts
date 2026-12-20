@@ -1,7 +1,7 @@
-import { escapeRegExp } from "./escapeRegExp";
-import { TaskLine } from "./ResultData";
-import { Highlight, highlightsIn, matchesHighlight } from "./search-filters/HighlightFilter";
-import { HighlightColour, HighlightCriterion } from "./search-filters/types";
+import { escapeRegExp } from './escapeRegExp';
+import { TaskLine } from './ResultData';
+import { Highlight, highlightsIn, matchesHighlight } from './search-filters/HighlightFilter';
+import { HighlightColour, HighlightCriterion } from './search-filters/types';
 
 export const OCCURRENCE_CONTEXT_WORDS = 5;
 
@@ -77,24 +77,27 @@ export function bodyText(
   const pattern = wordsPattern(words);
   const allHighlights = highlight ? highlightPassagesIn(lines, highlight, pattern) : [];
   const shownHighlights = firstHighlights(allHighlights, maxHighlights);
-  const highlightLineNumbers = new Set(shownHighlights.map(passage => passage.line));
-  const taskLinesLeft = taskLines.filter(task => !highlightLineNumbers.has(task.line));
+  const highlightLineNumbers = new Set(shownHighlights.map((passage) => passage.line));
+  const taskLinesLeft = taskLines.filter((task) => !highlightLineNumbers.has(task.line));
   const shown = taskLinesLeft.slice(0, maxTasks);
   // Every matching Highlight line, shown or counted in "+N": an Occurrence there would show it raw, `==` and all.
-  const shownLineNumbers = new Set([...allHighlights.map(passage => passage.line), ...shown.map(task => task.line)]);
+  const shownLineNumbers = new Set([
+    ...allHighlights.map((passage) => passage.line),
+    ...shown.map((task) => task.line),
+  ]);
   const tasks = shown
-    .map(task => {
+    .map((task) => {
       const text = taskText(lines[task.line] ?? '');
       const highlights = pattern ? matchSpans(text, pattern).map((m): [number, number] => [m.start, m.end]) : [];
 
       return { done: task.done, text, highlights };
     })
-    .filter(task => task.text.length > 0);
+    .filter((task) => task.text.length > 0);
 
   return {
     highlights: shownHighlights,
     hiddenHighlights: countHighlights(allHighlights) - countHighlights(shownHighlights),
-    passages: passagesIn(lines, pattern).filter(p => !shownLineNumbers.has(p.line)),
+    passages: passagesIn(lines, pattern).filter((p) => !shownLineNumbers.has(p.line)),
     tasks,
     hiddenTasks: taskLinesLeft.length - shown.length,
   };
@@ -127,7 +130,11 @@ interface LineSpan extends HighlightSpan {
  * The Highlights the criterion asks for, with context, in reading order. The searched words on their
  * lines come along, marked as Occurrences: the line is never shown again as one.
  */
-function highlightPassagesIn(lines: string[], criterion: HighlightCriterion, pattern: RegExp | null): HighlightPassage[] {
+function highlightPassagesIn(
+  lines: string[],
+  criterion: HighlightCriterion,
+  pattern: RegExp | null
+): HighlightPassage[] {
   const byLine = new Map<number, Highlight[]>();
 
   for (const found of highlightsIn(lines.join('\n'))) {
@@ -155,16 +162,18 @@ function highlightPassagesIn(lines: string[], criterion: HighlightCriterion, pat
 
     if (spans.length === 0) return [];
 
-    const words: LineSpan[] = pattern ? matchSpans(text, pattern).map(span => ({ ...span, occurrence: true })) : [];
+    const words: LineSpan[] = pattern ? matchSpans(text, pattern).map((span) => ({ ...span, occurrence: true })) : [];
     const lineSpans: LineSpan[] = [...spans, ...words].sort((a, b) => a.start - b.start);
 
-    return windowsAround(text, lineSpans).map(window => ({
+    return windowsAround(text, lineSpans).map((window) => ({
       line,
       text: window.text,
       highlights: window.spans
-        .filter(span => !span.occurrence)
-        .map(span => ({ start: span.start, end: span.end, colour: span.colour })),
-      occurrences: window.spans.filter(span => span.occurrence).map((span): [number, number] => [span.start, span.end]),
+        .filter((span) => !span.occurrence)
+        .map((span) => ({ start: span.start, end: span.end, colour: span.colour })),
+      occurrences: window.spans
+        .filter((span) => span.occurrence)
+        .map((span): [number, number] => [span.start, span.end]),
       cutStart: window.cutStart,
       cutEnd: window.cutEnd,
     }));
@@ -175,13 +184,14 @@ function passagesIn(lines: string[], pattern: RegExp | null): Passage[] {
   if (!pattern) return [];
 
   return lines.flatMap((lineText, line) =>
-    windowsAround(lineText, matchSpans(lineText, pattern)).map(window => ({
+    windowsAround(lineText, matchSpans(lineText, pattern)).map((window) => ({
       line,
       text: window.text,
       highlights: window.spans.map((span): [number, number] => [span.start, span.end]),
       cutStart: window.cutStart,
       cutEnd: window.cutEnd,
-    })));
+    }))
+  );
 }
 
 interface Window<S extends Span> {
@@ -198,7 +208,7 @@ function windowsAround<S extends Span>(lineText: string, spans: S[]): Array<Wind
   const windows: Array<{ from: number; to: number; spans: S[] }> = [];
 
   for (const span of spans) {
-    const first = tokens.findIndex(t => t.end > span.start);
+    const first = tokens.findIndex((t) => t.end > span.start);
     let last = first;
 
     while (last + 1 < tokens.length && tokens[last + 1].start < span.end) last++;
@@ -219,7 +229,7 @@ function windowsAround<S extends Span>(lineText: string, spans: S[]): Array<Wind
 
     return {
       text: lineText.slice(offset, tokens[to].end),
-      spans: inWindow.map(span => ({ ...span, start: span.start - offset, end: span.end - offset })),
+      spans: inWindow.map((span) => ({ ...span, start: span.start - offset, end: span.end - offset })),
       cutStart: from > 0,
       cutEnd: to < tokens.length - 1,
     };
@@ -231,13 +241,13 @@ function taskText(lineText: string): string {
 }
 
 function matchSpans(lineText: string, pattern: RegExp): Span[] {
-  return [...lineText.matchAll(pattern)].map(m => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length }));
+  return [...lineText.matchAll(pattern)].map((m) => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length }));
 }
 
 /** One case-insensitive pattern for all the words, longest first so a word wins over its own prefix. */
 function wordsPattern(words: string[]): RegExp | null {
   const alternatives = words
-    .filter(word => word.length > 0)
+    .filter((word) => word.length > 0)
     .sort((a, b) => b.length - a.length)
     .map(escapeRegExp);
 

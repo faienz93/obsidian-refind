@@ -1,4 +1,4 @@
-import "./HintBarSub.css";
+import './HintBarSub.css';
 
 /**
  * The sub-hint bar: chips of values for one Filter, such as dates. It only draws: the values come

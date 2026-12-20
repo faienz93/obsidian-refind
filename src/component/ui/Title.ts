@@ -1,9 +1,9 @@
-import { setIcon } from "obsidian";
-import { FileTypeIcon } from "../../engine/fileTypeIcon";
-import "./Title.css";
+import { setIcon } from 'obsidian';
+import { FileTypeIcon } from '../../engine/fileTypeIcon';
+import './Title.css';
 
 export class Title {
-  private title: HTMLElement
+  private title: HTMLElement;
 
   constructor(parentEl: HTMLElement, text: string) {
     this.title = parentEl.createDiv({ cls: 'suggestion-title' });

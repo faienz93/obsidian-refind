@@ -1,15 +1,15 @@
-import { App, Component, SuggestModal } from "obsidian";
-import { Finder, SearchOutcome, SearchResult, isCommand } from "./Finder";
-import { ModalUI } from "./component/Modal/ModalUI";
-import { SearchUIHelper } from "./SearchUIHelper";
-import { SearchHistory } from "./engine/SearchHistory";
-import { LatestSearch } from "./engine/LatestSearch";
-import { buildResultData } from "./engine/ResultData";
-import { HighlightColour } from "./engine/SearchStrategy";
-import { Body } from "./component/ui/Body";
-import { FilterColour } from "./component/ui/FilterColour";
-import { i18n } from "./const";
-import "./FinderModal.css";
+import { App, Component, SuggestModal } from 'obsidian';
+import { Finder, SearchOutcome, SearchResult, isCommand } from './Finder';
+import { ModalUI } from './component/Modal/ModalUI';
+import { SearchUIHelper } from './SearchUIHelper';
+import { SearchHistory } from './engine/SearchHistory';
+import { LatestSearch } from './engine/LatestSearch';
+import { buildResultData } from './engine/ResultData';
+import { HighlightColour } from './engine/SearchStrategy';
+import { Body } from './component/ui/Body';
+import { FilterColour } from './component/ui/FilterColour';
+import { i18n } from './const';
+import './FinderModal.css';
 
 class FinderModal extends SuggestModal<SearchResult> {
   private core: Finder;

@@ -1,8 +1,8 @@
-import { App, TFile, Notice } from "obsidian";
+import { App, TFile, Notice } from 'obsidian';
 import MiniSearch from 'minisearch';
-import { CommonCache } from "./CommonCache";
-import { getFileText, hasText } from "./fileText";
-import { FreeTextMatch, freeTextWords, SearchEngine } from "./SearchEngine";
+import { CommonCache } from './CommonCache';
+import { getFileText, hasText } from './fileText';
+import { FreeTextMatch, freeTextWords, SearchEngine } from './SearchEngine';
 
 interface IndexedDocument {
   id: string;
@@ -36,12 +36,12 @@ export class SearchIndex implements CommonCache, SearchEngine {
         boost: { basename: 5 },
         // Fuzzy only on long terms: on short words it gives false positives
         // ("Bacca" → "becca"). See bug B1.
-        fuzzy: (term) => term.length >= 6 ? 0.2 : false,
+        fuzzy: (term) => (term.length >= 6 ? 0.2 : false),
         // Prefix only on the last token: the user is still typing it; the
         // previous ones are complete words.
         prefix: (term, index, terms) => index === terms.length - 1,
-        combineWith: 'AND'
-      }
+        combineWith: 'AND',
+      },
     });
     this.resetReady();
   }
@@ -52,7 +52,9 @@ export class SearchIndex implements CommonCache, SearchEngine {
   }
 
   private resetReady(): void {
-    this.ready = new Promise(resolve => { this.markReady = resolve; });
+    this.ready = new Promise((resolve) => {
+      this.markReady = resolve;
+    });
   }
 
   public static getInstance(app: App): SearchIndex {
@@ -64,7 +66,7 @@ export class SearchIndex implements CommonCache, SearchEngine {
   }
 
   async buildIndex(): Promise<void> {
-    const files = this.app.vault.getFiles().filter(f => hasText(this.app, f));
+    const files = this.app.vault.getFiles().filter((f) => hasText(this.app, f));
     const BATCH_SIZE = 100;
 
     console.log(`[SearchIndex] Building index for ${files.length} files...`);
@@ -94,7 +96,7 @@ export class SearchIndex implements CommonCache, SearchEngine {
         notice.setMessage(`Indexing... ${Math.min(i + BATCH_SIZE, files.length)}/${files.length}`);
 
         // Yield to the event loop so the UI stays responsive.
-        await new Promise(resolve => setTimeout(resolve, 0));
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
 
       this.isReady = true;
@@ -127,7 +129,7 @@ export class SearchIndex implements CommonCache, SearchEngine {
         basename: file.basename,
         content,
         mtime: file.stat.mtime,
-        extension: file.extension
+        extension: file.extension,
       };
 
       this.indexedPaths.add(file.path);
@@ -180,14 +182,14 @@ export class SearchIndex implements CommonCache, SearchEngine {
    * yet, is matched on its title alone, after them.
    */
   async match(freeText: string, files: TFile[]): Promise<FreeTextMatch[]> {
-    const candidatePaths = new Set(files.map(f => f.path));
+    const candidatePaths = new Set(files.map((f) => f.path));
     const indexed = this.search(freeText)
-      .filter(r => candidatePaths.has(r.file.path))
-      .map(r => ({ file: r.file, words: r.terms }));
-    const foundPaths = new Set(indexed.map(m => m.file.path));
-    const withoutText = files.filter(f => !this.indexedPaths.has(f.path) && !foundPaths.has(f.path));
+      .filter((r) => candidatePaths.has(r.file.path))
+      .map((r) => ({ file: r.file, words: r.terms }));
+    const foundPaths = new Set(indexed.map((m) => m.file.path));
+    const withoutText = files.filter((f) => !this.indexedPaths.has(f.path) && !foundPaths.has(f.path));
     const words = freeTextWords(freeText);
-    const byTitle = this.searchInTitles(freeText, withoutText).map(file => ({ file, words }));
+    const byTitle = this.searchInTitles(freeText, withoutText).map((file) => ({ file, words }));
 
     return [...indexed, ...byTitle];
   }
@@ -219,7 +221,7 @@ export class SearchIndex implements CommonCache, SearchEngine {
       basename: file.basename,
       content: text,
       mtime: file.stat.mtime,
-      extension: file.extension
+      extension: file.extension,
     });
     this.indexedPaths.add(file.path);
   }
@@ -290,7 +292,7 @@ export class SearchIndex implements CommonCache, SearchEngine {
   getStats(): { total: number; ready: boolean } {
     return {
       total: this.indexedPaths.size,
-      ready: this.isReady
+      ready: this.isReady,
     };
   }
 
@@ -329,6 +331,6 @@ export class SearchIndex implements CommonCache, SearchEngine {
     // Sort by score
     scoredFiles.sort((a, b) => b.score - a.score);
 
-    return scoredFiles.map(sf => sf.file);
+    return scoredFiles.map((sf) => sf.file);
   }
 }

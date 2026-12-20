@@ -1,7 +1,7 @@
 import { Platform, Plugin, TAbstractFile, TFile } from 'obsidian';
-import FinderModal from './src/FinderModal'
-import FinderSetting from './src/FinderSetting'
-import { FinderMoodboard, FINDER_VIEW_TYPE } from './src/FinderMoodboard'
+import FinderModal from './src/FinderModal';
+import FinderSetting from './src/FinderSetting';
+import { FinderMoodboard, FINDER_VIEW_TYPE } from './src/FinderMoodboard';
 import { SearchIndex } from './src/engine/SearchIndex';
 import { CanvasTagCache } from './src/engine/CanvasTagCache';
 import { XbergExtractor } from './src/engine/XbergExtractor';
@@ -20,8 +20,8 @@ interface ObsidianBetterFinderSettings {
 const DEFAULT_SETTINGS: ObsidianBetterFinderSettings = {
   mySetting: 'default',
   showRibbonIcon: true,
-  searchHistory: []
-}
+  searchHistory: [],
+};
 
 export default class ObsidianBetterFinder extends Plugin {
   private fileCache: TFile[] = [];
@@ -30,10 +30,10 @@ export default class ObsidianBetterFinder extends Plugin {
   private searchIndex: SearchIndex;
 
   async onload() {
-    console.log("AdvancedSearch loaded 🚀");
+    console.log('AdvancedSearch loaded 🚀');
 
     if (!Platform.isMobile) {
-      console.log('Plugin runned from Mobile!')
+      console.log('Plugin runned from Mobile!');
     }
 
     await this.loadSettings();
@@ -52,13 +52,13 @@ export default class ObsidianBetterFinder extends Plugin {
       name: 'Open Modal',
       callback: () => {
         new FinderModal(this.app).open();
-      }
+      },
     });
 
     this.addCommand({
       id: 'open-finder-view',
       name: 'Open Moodboard',
-      callback: () => this.activateFinderView()
+      callback: () => this.activateFinderView(),
     });
 
     if (this.settings.showRibbonIcon) {
@@ -87,12 +87,11 @@ export default class ObsidianBetterFinder extends Plugin {
       const dispatch = async (
         file: TAbstractFile,
         apply: (cache: CommonCache, file: TFile) => Promise<void>,
-        oldPath?: string,
+        oldPath?: string
       ): Promise<void> => {
         if (!(file instanceof TFile)) return;
 
-        const onFailure = (error: unknown) =>
-          console.error('[Refind] Cache update failed:', error);
+        const onFailure = (error: unknown) => console.error('[Refind] Cache update failed:', error);
 
         for (const cache of caches) {
           if (!cache.handles(file, oldPath)) continue;
@@ -158,7 +157,7 @@ export default class ObsidianBetterFinder extends Plugin {
           await dispatch(file, (cache, f) => cache.onUpdate(f));
         })
       );
-    })
+    });
   }
 
   async activateFinderView() {

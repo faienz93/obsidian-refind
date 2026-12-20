@@ -1,5 +1,5 @@
-import { SearchStrategyFactory } from "src/engine/SearchStrategy";
-import "./FilterColour.css";
+import { SearchStrategyFactory } from 'src/engine/SearchStrategy';
+import './FilterColour.css';
 
 // Any of these can move the caret, and with it the input's horizontal scroll.
 const SCROLL_EVENTS = ['scroll', 'keydown', 'keyup', 'select', 'mouseup', 'focus'];
@@ -26,7 +26,7 @@ export class FilterColour {
 
     // Chip clicks, the history and the clear button all announce their rewrite with an input event.
     inputEl.addEventListener('input', this.render);
-    SCROLL_EVENTS.forEach(type => inputEl.addEventListener(type, this.followScroll));
+    SCROLL_EVENTS.forEach((type) => inputEl.addEventListener(type, this.followScroll));
     this.resizeObserver = new ResizeObserver(this.render);
     this.resizeObserver.observe(inputEl);
     this.draw();
@@ -34,7 +34,7 @@ export class FilterColour {
 
   destroy(): void {
     this.inputEl.removeEventListener('input', this.render);
-    SCROLL_EVENTS.forEach(type => this.inputEl.removeEventListener(type, this.followScroll));
+    SCROLL_EVENTS.forEach((type) => this.inputEl.removeEventListener(type, this.followScroll));
     this.resizeObserver.disconnect();
     this.mirrorEl.remove();
     this.inputEl.removeClass('finder-filter-colour-input');

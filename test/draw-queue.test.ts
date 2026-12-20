@@ -1,8 +1,8 @@
-import { DrawQueue } from "../src/component/ui/DrawQueue";
+import { DrawQueue } from '../src/component/ui/DrawQueue';
 
 const deferred = () => {
   let resolve!: () => void;
-  const promise = new Promise<void>(r => (resolve = r));
+  const promise = new Promise<void>((r) => (resolve = r));
 
   return { promise, resolve };
 };
@@ -34,9 +34,25 @@ describe('DrawQueue', () => {
     const gate = deferred();
     const order: string[] = [];
     const done = [
-      queue.add(async () => { order.push('a'); await gate.promise; }, () => true),
-      queue.add(async () => { order.push('b'); }, () => true),
-      queue.add(async () => { order.push('c'); }, () => true),
+      queue.add(
+        async () => {
+          order.push('a');
+          await gate.promise;
+        },
+        () => true
+      ),
+      queue.add(
+        async () => {
+          order.push('b');
+        },
+        () => true
+      ),
+      queue.add(
+        async () => {
+          order.push('c');
+        },
+        () => true
+      ),
     ];
 
     gate.resolve();
@@ -51,8 +67,19 @@ describe('DrawQueue', () => {
     const order: string[] = [];
     let wanted = true;
     const done = [
-      queue.add(async () => { order.push('a'); await gate.promise; }, () => true),
-      queue.add(async () => { order.push('b'); }, () => wanted),
+      queue.add(
+        async () => {
+          order.push('a');
+          await gate.promise;
+        },
+        () => true
+      ),
+      queue.add(
+        async () => {
+          order.push('b');
+        },
+        () => wanted
+      ),
     ];
 
     wanted = false;
@@ -64,8 +91,16 @@ describe('DrawQueue', () => {
 
   it('keeps going after a draw fails, and rejects only that one', async () => {
     const queue = new DrawQueue();
-    const failing = queue.add(async () => { throw new Error('broken pdf'); }, () => true);
-    const next = queue.add(async () => undefined, () => true);
+    const failing = queue.add(
+      async () => {
+        throw new Error('broken pdf');
+      },
+      () => true
+    );
+    const next = queue.add(
+      async () => undefined,
+      () => true
+    );
 
     await expect(failing).rejects.toThrow('broken pdf');
     await expect(next).resolves.toBeUndefined();

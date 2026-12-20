@@ -1,6 +1,6 @@
-import { App, TFile } from "obsidian";
-import { isExcalidraw } from "./file-type/excalidraw";
-import { isMarkdown } from "./file-type/note";
+import { App, TFile } from 'obsidian';
+import { isExcalidraw } from './file-type/excalidraw';
+import { isMarkdown } from './file-type/note';
 
 export interface FileTypeIcon {
   icon: string;

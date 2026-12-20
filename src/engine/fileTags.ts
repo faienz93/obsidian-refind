@@ -1,6 +1,6 @@
-import { App, getAllTags, TFile } from "obsidian";
-import { CanvasTagCache } from "./CanvasTagCache";
-import { isCanvas } from "./file-type/canvas";
+import { App, getAllTags, TFile } from 'obsidian';
+import { CanvasTagCache } from './CanvasTagCache';
+import { isCanvas } from './file-type/canvas';
 
 /**
  * A file's tags as they were written: notes from the metadata cache, canvases from the canvas tag

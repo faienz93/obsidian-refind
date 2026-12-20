@@ -1,5 +1,5 @@
-import { App, TFile } from "obsidian";
-import { isExcalidraw } from "./excalidraw";
+import { App, TFile } from 'obsidian';
+import { isExcalidraw } from './excalidraw';
 
 export function isMarkdown(file: TFile): boolean {
   return file.extension.toLowerCase() === 'md';

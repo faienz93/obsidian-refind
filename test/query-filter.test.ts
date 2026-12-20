@@ -1,5 +1,5 @@
-import { SearchStrategyFactory } from "../src/engine/SearchStrategy";
-import { fakeApp, resetCommonCaches } from "./helpers/fakeVault";
+import { SearchStrategyFactory } from '../src/engine/SearchStrategy';
+import { fakeApp, resetCommonCaches } from './helpers/fakeVault';
 
 // Pins how the Filters of a parsed Query narrow the Vault together, so the loop that applies them
 // can be rewritten without changing a search.
@@ -24,16 +24,23 @@ const VAULT: Record<string, FakeNote> = {
   'Home/sketch.md': { frontmatter: { 'excalidraw-plugin': 'parsed' } },
 };
 
-const APP = fakeApp(Object.fromEntries(Object.entries(VAULT).map(([path, note]) => [path, {
-  mtime: note.mtime ?? LONG_AGO,
-  cache: { tags: note.tags, frontmatter: note.frontmatter, listItems: note.tasks?.map(task => ({ task })) },
-}])));
+const APP = fakeApp(
+  Object.fromEntries(
+    Object.entries(VAULT).map(([path, note]) => [
+      path,
+      {
+        mtime: note.mtime ?? LONG_AGO,
+        cache: { tags: note.tags, frontmatter: note.frontmatter, listItems: note.tasks?.map((task) => ({ task })) },
+      },
+    ])
+  )
+);
 const FILES = APP.vault.getFiles();
 
 function search(query: string): string[] {
   const factory = SearchStrategyFactory.getInstance();
 
-  return factory.filter(FILES, factory.parse(query), APP).map(f => f.path);
+  return factory.filter(FILES, factory.parse(query), APP).map((f) => f.path);
 }
 
 beforeEach(resetCommonCaches);
