@@ -9,6 +9,7 @@ import { LatestSearch } from "./engine/LatestSearch";
 import { buildResultData } from "./engine/ResultData";
 import { HighlightColour } from "./engine/SearchStrategy";
 import { FilterColour } from "./component/ui/FilterColour";
+import { REFIND_ICON_ID } from "./RefindIcon";
 
 export const FINDER_VIEW_TYPE = "better-finder-view";
 
@@ -43,7 +44,7 @@ export class FinderMoodboard extends ItemView {
   }
 
   getIcon(): string {
-    return "search";
+    return REFIND_ICON_ID;
   }
 
   async onOpen(): Promise<void> {
