@@ -136,12 +136,28 @@ step 7 uploads from `$ASSETS`, never from the working tree.
 
 ## 7. Push and draft release — ask first
 
-Pushing and publishing are outward-facing. Ask before the push and again before the release:
+Pushing and publishing are outward-facing. Ask before the push and again before the release.
+
+`master` on GitHub has a rule that changes go through a pull request. Until the plugin is listed in
+the Obsidian community directory, push `master` directly; the maintainer's account bypasses the
+rule:
 
 ```bash
 git push origin master develop <version>
 git push origin --delete <branch>   # only if the branch was pushed
 ```
+
+Once the plugin is listed, `master` changes only through a pull request, so step 5 runs in a
+different order:
+
+1. Skip the `master` merge and the tag. Push the branch and open the PR:
+   `git push -u origin <branch>`, then
+   `gh pr create --base master --head <branch> --title "Release <version>"`.
+2. Wait for the maintainer to merge it. Then `git fetch origin`, check out `master`, and
+   `git merge --ff-only origin/master`.
+3. Tag that merge commit (`git tag -a <version> -m <version>`) and merge `<branch>` into
+   `develop` as in step 5.
+4. Run step 6, then push: `git push origin develop <version>`.
 
 ```bash
 gh release create <version> --draft --title <version> --generate-notes "$ASSETS/main.js" "$ASSETS/manifest.json" "$ASSETS/styles.css"
