@@ -1,0 +1,4 @@
+/* Lucide icons take --icon-stroke on a 24 view box; this one draws on 100. */
+svg.refind {
+  stroke-width: calc(var(--icon-stroke) * 100 / 24);
+}
