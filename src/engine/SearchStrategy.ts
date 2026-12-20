@@ -118,6 +118,7 @@ export class SearchStrategyFactory {
 
   private readonly byPrefix = new Map<string, Reader>();
   private readonly byKey = new Map<string, Reader>();
+  private readonly byKeyPrefix = new Map<string, Reader>();
   private readonly byKeyword = new Map<string, Reader>();
   private static _instance: SearchStrategyFactory;
 
@@ -126,6 +127,7 @@ export class SearchStrategyFactory {
       if (reader.prefix) this.register(this.byPrefix, reader.prefix, reader);
 
       reader.keys.forEach((key) => this.register(this.byKey, key, reader));
+      reader.keyPrefixes.forEach((keyPrefix) => this.register(this.byKeyPrefix, keyPrefix, reader));
       reader.keywords.forEach((keyword) => this.register(this.byKeyword, keyword, reader));
     }
   }
@@ -366,6 +368,15 @@ export class SearchStrategyFactory {
     );
   }
 
+  /** The Filter whose family of keys `key` belongs to, such as `code-java` to the code filter. */
+  private ownerOfKeyFamily(key: string): Reader | undefined {
+    const keyPrefix = [...this.byKeyPrefix.keys()].find(
+      (prefix) => key.startsWith(prefix) && key.length > prefix.length
+    );
+
+    return keyPrefix ? this.byKeyPrefix.get(keyPrefix) : undefined;
+  }
+
   /** The Filter a word belongs to by its shape, or nothing when it is free text. */
   private ownerOf(word: string): Owner | undefined {
     const prefixed = this.byPrefix.get(word[0]);
@@ -381,7 +392,7 @@ export class SearchStrategyFactory {
     if (keyValue) {
       const key = keyValue[1].toLowerCase();
       const value = unquote(keyValue[2]);
-      const keyed = this.byKey.get(key);
+      const keyed = this.byKey.get(key) ?? this.ownerOfKeyFamily(key);
 
       if (keyed) return { reader: keyed, token: { key, value } };
 

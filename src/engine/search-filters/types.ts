@@ -26,8 +26,9 @@ export interface QueryToken {
 
 /**
  * Recognises its own tokens in a Query and reads them into one ParsedQuery field. A token is
- * owned by its shape: a `prefix` (`#`, `-`), one of the `keys` of a `key:value`, or one of the
- * bare `keywords`. Shapes never overlap, so the order Filters are registered in does not matter.
+ * owned by its shape: a `prefix` (`#`, `-`), one of the `keys` of a `key:value` or a key starting
+ * with one of the `keyPrefixes`, or one of the bare `keywords`. Shapes never overlap, so the order
+ * Filters are registered in does not matter.
  */
 export abstract class QueryReader<K extends QueryField> implements HintsType {
   abstract readonly label: string;
@@ -35,6 +36,8 @@ export abstract class QueryReader<K extends QueryField> implements HintsType {
   abstract readonly field: K;
   readonly prefix: string = '';
   readonly keys: readonly string[] = [];
+  /** Open families of keys, such as `code-` for `code-java:`, `code-ts:` and every other language. */
+  readonly keyPrefixes: readonly string[] = [];
   readonly keywords: readonly string[] = [];
   readonly takesValue: boolean = false;
   readonly valueOptional: boolean = false;
