@@ -37,7 +37,7 @@ Always run `npm run build` after a change and fix TypeScript errors before commi
 
 Tests run in Node without Obsidian: `jest.config.js` maps `obsidian` and `minisearch` to the mocks in `test/mocks/`, and CSS imports to a stub. Build the fake Vault with `test/helpers/fakeVault.ts` (`fakeApp`, `fakeFile`, `resetCommonCaches`); its JSDoc gives the cache shape the mocks expect.
 
-Check anything that touches the DOM in Obsidian yourself, in both the Modal and the Moodboard. Start it in the background with `/snap/bin/obsidian --remote-debugging-port=9222`; with `npm run dev` running, the Hot Reload plugin reloads the plugin on rebuild. Then `node scripts/obsidian-query.mjs "<query>" …` types each Query into both views and prints the lit chips and the results, and `node scripts/obsidian-eval.mjs "<expression>"` reads any DOM, computed style or state.
+Check anything that touches the DOM in Obsidian yourself, in both the Modal and the Moodboard. Start it with `node scripts/obsidian-launch.mjs`, which opens the DevTools port or says why it can't; with `npm run dev` running, the Hot Reload plugin reloads the plugin on rebuild. Then `node scripts/obsidian-query.mjs "<query>" …` types each Query into both views and prints the lit chips and the results, and `node scripts/obsidian-eval.mjs "<expression>"` reads any DOM, computed style or state, and `node scripts/obsidian-screenshot.mjs <out.png> [selector] [scale]` saves a picture to look at.
 
 ## Architecture
 
@@ -85,6 +85,7 @@ CSS sits next to its component and is imported from the `.ts`. esbuild bundles i
 
 ## Obsidian API pitfalls
 
+- When the docs don't say how Obsidian behaves, read its source: `scripts/obsidian-source.sh` prints a folder with the installed `app.js` and `app.css`.
 - Use the exact abstract method names the installed API requires, even odd ones; trust the compiler error. `SuggestModal<T>` requires `renderModalItem(result, el)`, not `renderSuggestion`.
 - `FINDER_VIEW_TYPE` (`"better-finder-view"`) is stored in saved workspace layouts. Never change it, even when renaming the view class.
 - Private APIs (`app.commands`, `app.hotkeyManager`) are reached through `as any` on purpose; `no-explicit-any` is a warning.
