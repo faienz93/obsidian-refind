@@ -5,7 +5,9 @@ Git only. Everything else is in [behaviour.md](./behaviour.md).
 - **Work on a branch.** Work for an issue goes on `feature/<name>`, `fix/<name>` or
   `prototype/<name>`, cut from `develop`, and enters `develop` through a `--no-ff` merge. Releases
   and hotfixes run through the `release` skill, which the maintainer starts with `/release`; when
-  asked to release or to bring work to `master`, point them to it.
+  asked to release or to bring work to `master`, point them to it. `/land` does the whole path
+  from a work branch to `master` in one run, asking nothing unless blocked; only the maintainer
+  starts it.
 
 - **Ask before committing.** Propose the commit — what goes in it and the message you intend to
   write — and wait for a yes. Never commit on your own initiative, not even when the work is
