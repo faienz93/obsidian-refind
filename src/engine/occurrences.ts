@@ -121,7 +121,9 @@ export function bodyText(
   const allHighlightLines = new Set(allHighlights.map((passage) => passage.line));
   // A line with a Highlight is shown as one, inline code and all.
   const allCode = code
-    ? codeTextsIn(lines, code, words, maxCodeLines).filter((found) => !found.lines.some((line) => allHighlightLines.has(line)))
+    ? codeTextsIn(lines, code, words, maxCodeLines).filter(
+        (found) => !found.lines.some((line) => allHighlightLines.has(line))
+      )
     : [];
   const shownCode = allCode.slice(0, maxCode);
   const highlightOrCodeLines = new Set([

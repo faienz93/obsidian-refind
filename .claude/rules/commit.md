@@ -23,8 +23,12 @@ Git only. Everything else is in [behaviour.md](./behaviour.md).
 - **One commit, one concern.** Don't mix a refactor with the feature that motivated it, or
   documentation with code, unless they genuinely cannot stand apart.
 
-- **Commit part of a file in one call.** Stage the hunks and commit in the same Bash command, and
-  check `git diff --cached --stat` against the proposal first: the maintainer's IDE can change the
-  index in between.
+- **Name the files in the commit**: `git commit -m "…" -- <file> <file>`. It takes exactly those
+  files, whatever else is in the index, which the maintainer's IDE can change at any moment. A new
+  file needs `git add <file>` first.
+
+- **Commit part of a file in one call.** Naming a file takes all of it, so for hunks stage and
+  commit in the same Bash command, with a test between the two that stops the commit unless
+  `git diff --cached --name-only` lists exactly the proposed files.
 
 - **Never push unless asked**, and never rewrite history that has already been pushed.

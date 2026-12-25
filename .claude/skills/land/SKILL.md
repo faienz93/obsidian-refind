@@ -52,7 +52,7 @@ authorized it by typing `/land`.
 
 1. `git checkout <branch>`. If the working tree has changes that belong to it, commit them per
    `.claude/rules/commit.md`, one concern per commit.
-2. Run `npm run build && npx jest && npm run lint`.
+2. Run `npm run check`.
 3. If the branch touches the DOM, CSS, a Filter, the Body, the Preview or the results, run the
    `verify` skill.
 4. Merge:
