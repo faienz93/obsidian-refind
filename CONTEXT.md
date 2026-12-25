@@ -15,7 +15,7 @@ _Avoid_: search string, input, term
 **Filter**:
 A token inside a query that narrows results by a property rather than by words: a `#tag`, a
 `key:value` such as `path:`, `task:`, `code:` or `modified:`, a bare keyword such as `pdf` or
-`image`, or one of these negated with `-`. Every filter recognises its own tokens, by their shape
+`image`, or a Negation. Every filter recognises its own tokens, by their shape
 rather than by their position in the query, and owns the narrowing it performs. A `key:value` whose
 key no filter claims is read as a frontmatter property. A filter only narrows the set of files; it
 never changes how a file is matched against the free text. `canvas ciao` returns exactly the
@@ -36,7 +36,9 @@ of files to open.
 _Avoid_: palette mode, action mode
 
 **Negation**:
-A filter token prefixed with `-` that excludes matches instead of requiring them.
+A filter token prefixed with `-` that excludes matches instead of requiring them. Only a tag
+(`-#draft`) or a file type (`-pdf`) can be negated; a negated `key:value` such as `-path:Archive` or
+`-code:` is not read as a filter yet (#12).
 _Avoid_: exclusion filter, NOT filter, blacklist
 
 **Scope**:

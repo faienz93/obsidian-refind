@@ -49,14 +49,22 @@ It types each Query into the Modal and the Moodboard and prints, per view, the l
 the number of results and the first titles. Pick Queries that exercise the change **and** its
 edges:
 
-- the Filter alone, with free text, negated with `-`, half typed (`code-ja`);
+- the Filter alone, with free text, half typed (`code-ja`), and negated with `-` if it can be (a tag
+  or a file type);
 - two Filters together (the Body must show both, never the same line twice);
 - a word that appears several times in one note (every Occurrence, not just the first);
 - a file type other than markdown: canvas, Excalidraw, PDF, image, JSON;
 - a Query that should return nothing;
 - `>` command mode, if the change is near the Query parsing.
 
-The two views must agree on chips and results. A difference is a bug unless ADR 0001 lists it.
+**Predict, then run.** Write down the lit chips and the results you expect from each Query before
+running it, and compare. Two views that agree can both be wrong: they share one search.
+
+For a Filter `F` and a word `w`, `F w` and `-F w` split the results of `w`: their Moodboard counts
+add up to the count of `w`. When they do not, `F` or `-F` was not read as a Filter.
+
+The two views must also agree on chips and results. A difference is a bug unless ADR 0001 lists it.
+The Modal stops at 100 results (#50), so compare counts above that in the Moodboard only.
 
 ## 4. Look at it
 
