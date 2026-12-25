@@ -10,8 +10,10 @@ export type {
   TaskStatus,
   HighlightCriterion,
   HighlightColour,
+  CodeCriterion,
 } from './types';
 export { HighlightFilter } from './HighlightFilter';
+export { CodeFilter } from './CodeFilter';
 
 export { TagsFilter } from './TagsFilter';
 export { ModifiedFilter, CreatedFilter } from './DateFilter';

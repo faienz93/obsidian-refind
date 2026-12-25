@@ -4,7 +4,11 @@ import { ResultData } from '../../engine/ResultData';
 import { getFileText } from '../../engine/fileText';
 import {
   bodyText,
+  CodeText,
   HighlightPassage,
+  InlineCodePassage,
+  MAX_CODE,
+  MAX_CODE_LINES,
   MAX_HIGHLIGHTS,
   MAX_TASK_LINES,
   Passage,
@@ -19,7 +23,7 @@ import './Body.css';
 type BodyLayout = 'item' | 'card';
 
 /**
- * Draws what the Data chose for a result below its title: Highlights, task lines, Occurrences,
+ * Draws what the Data chose for a result below its title: Highlights, code, task lines, Occurrences,
  * Preview or nothing. The file is read only once the result becomes visible.
  */
 export class Body {
@@ -133,9 +137,9 @@ export class Body {
     previewInsteadOf: ((emptyEl: HTMLElement) => HTMLElement) | null,
     onOccurrencesOrHighlightsDrawn?: () => void
   ): Promise<void> {
-    const { drawn, occurrencesOrHighlights } = await this.drawText(data, textEl, layout);
+    const { drawn, bodyTextDrawn } = await this.drawText(data, textEl, layout);
 
-    if (occurrencesOrHighlights) onOccurrencesOrHighlightsDrawn?.();
+    if (bodyTextDrawn) onOccurrencesOrHighlightsDrawn?.();
 
     if (!drawn && previewInsteadOf && ImagePreview.hasPreview(this.app, data.file, { hasSnippet: false })) {
       await this.drawPreview(data, previewInsteadOf(textEl));
@@ -150,7 +154,7 @@ export class Body {
     data: ResultData,
     el: HTMLElement,
     layout: BodyLayout
-  ): Promise<{ drawn: boolean; occurrencesOrHighlights: boolean }> {
+  ): Promise<{ drawn: boolean; bodyTextDrawn: boolean }> {
     let text: string | null;
 
     try {
@@ -158,23 +162,33 @@ export class Body {
     } catch {
       // An unreadable file keeps its title and metadata: the result is still valid. No Preview
       // either, since it would read the same file.
-      return { drawn: true, occurrencesOrHighlights: false };
+      return { drawn: true, bodyTextDrawn: false };
     }
 
-    if (text === null) return { drawn: false, occurrencesOrHighlights: false };
+    if (text === null) return { drawn: false, bodyTextDrawn: false };
 
-    // A Card scrolls, so it leaves no Highlight or task line out.
+    // A Card scrolls, so it leaves no Highlight, code or task line out.
     const scrolls = layout === 'card';
-    const { highlights, hiddenHighlights, passages, tasks, hiddenTasks } = bodyText(
+    const { highlights, hiddenHighlights, code, hiddenCode, passages, tasks, hiddenTasks } = bodyText(
       text,
       data.snippetWords,
       data.taskLines,
       data.highlightCriterion,
-      { maxTasks: scrolls ? Infinity : MAX_TASK_LINES, maxHighlights: scrolls ? Infinity : MAX_HIGHLIGHTS }
+      data.codeCriterion,
+      {
+        maxTasks: scrolls ? Infinity : MAX_TASK_LINES,
+        maxHighlights: scrolls ? Infinity : MAX_HIGHLIGHTS,
+        maxCode: scrolls ? Infinity : MAX_CODE,
+        maxCodeLines: scrolls ? Infinity : MAX_CODE_LINES,
+      }
     );
 
     if (highlights.length > 0) {
       this.drawHighlights(el, highlights, hiddenHighlights);
+    }
+
+    if (code.length > 0) {
+      this.drawCode(el, code, hiddenCode);
     }
 
     if (tasks.length > 0) {
@@ -189,9 +203,9 @@ export class Body {
       }
     }
 
-    const occurrencesOrHighlights = highlights.length > 0 || passages.length > 0;
+    const bodyTextDrawn = highlights.length > 0 || code.length > 0 || passages.length > 0;
 
-    return { drawn: occurrencesOrHighlights || tasks.length > 0, occurrencesOrHighlights };
+    return { drawn: bodyTextDrawn || tasks.length > 0, bodyTextDrawn };
   }
 
   private drawHighlights(el: HTMLElement, highlights: HighlightPassage[], hiddenHighlights: number): void {
@@ -203,6 +217,27 @@ export class Body {
 
     if (hiddenHighlights > 0) {
       highlightsEl.createDiv({ cls: 'body-highlights-more', text: `+${hiddenHighlights}` });
+    }
+  }
+
+  /** Each fenced block as code, its language above it; inline code marked inside its passage. */
+  private drawCode(el: HTMLElement, code: CodeText[], hiddenCode: number): void {
+    const codeEl = el.createDiv({ cls: 'body-code' });
+
+    for (const found of code) {
+      if (found.kind === 'block') {
+        const blockEl = codeEl.createDiv({ cls: 'body-code-block' });
+
+        if (found.language) blockEl.createDiv({ cls: 'body-code-language', text: found.language });
+
+        appendHighlighted(blockEl.createEl('pre').createEl('code'), found.text, found.occurrences);
+      } else {
+        appendInlineCodePassage(codeEl.createDiv({ cls: 'body-code-inline' }), found);
+      }
+    }
+
+    if (hiddenCode > 0) {
+      codeEl.createDiv({ cls: 'body-code-more', text: `+${hiddenCode}` });
     }
   }
 
@@ -245,7 +280,12 @@ export class Body {
 }
 
 function hasText(data: ResultData): boolean {
-  return data.snippetWords.length > 0 || data.taskLines.length > 0 || data.highlightCriterion !== undefined;
+  return (
+    data.snippetWords.length > 0 ||
+    data.taskLines.length > 0 ||
+    data.highlightCriterion !== undefined ||
+    data.codeCriterion !== undefined
+  );
 }
 
 function appendPassage(el: HTMLElement, passage: Passage): HTMLElement {
@@ -270,18 +310,28 @@ function appendHighlighted(el: HTMLElement, text: string, highlights: Array<[num
   el.appendText(text.slice(pos));
 }
 
+/** The stretch [from, to) of a passage's text, the searched words in it marked. */
+function appendStretch(
+  el: HTMLElement,
+  text: string,
+  occurrences: Array<[number, number]>,
+  from: number,
+  to: number
+): void {
+  const inStretch = occurrences
+    .filter(([start, end]) => start < to && end > from)
+    .map(([start, end]): [number, number] => [Math.max(start, from) - from, Math.min(end, to) - from]);
+
+  appendHighlighted(el, text.slice(from, to), inStretch);
+}
+
 /**
  * Each Highlight is marked in its Obsidian colour; one without a colour in the accent colour, like a
  * searched word. The searched words are marked as in an Occurrence, inside a Highlight too.
  */
 function appendHighlightPassage(el: HTMLElement, passage: HighlightPassage): void {
-  const appendText = (parentEl: HTMLElement, from: number, to: number) => {
-    const occurrences = passage.occurrences
-      .filter(([start, end]) => start < to && end > from)
-      .map(([start, end]): [number, number] => [Math.max(start, from) - from, Math.min(end, to) - from]);
-
-    appendHighlighted(parentEl, passage.text.slice(from, to), occurrences);
-  };
+  const appendText = (parentEl: HTMLElement, from: number, to: number) =>
+    appendStretch(parentEl, passage.text, passage.occurrences, from, to);
 
   let pos = 0;
 
@@ -298,6 +348,26 @@ function appendHighlightPassage(el: HTMLElement, passage: HighlightPassage): voi
       highlight.end
     );
     pos = highlight.end;
+  }
+
+  appendText(el, pos, passage.text.length);
+
+  if (passage.cutEnd) el.appendText(' …');
+}
+
+/** Each inline code in a `<code>`, as in the note; the searched words marked inside and around it. */
+function appendInlineCodePassage(el: HTMLElement, passage: InlineCodePassage): void {
+  const appendText = (parentEl: HTMLElement, from: number, to: number) =>
+    appendStretch(parentEl, passage.text, passage.occurrences, from, to);
+
+  let pos = 0;
+
+  if (passage.cutStart) el.appendText('… ');
+
+  for (const [start, end] of passage.code) {
+    appendText(el, pos, start);
+    appendText(el.createEl('code'), start, end);
+    pos = end;
   }
 
   appendText(el, pos, passage.text.length);

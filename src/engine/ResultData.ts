@@ -7,7 +7,7 @@ import { showsOccurrences } from './fileText';
 import { fileTypeIcon, FileTypeIcon } from './fileTypeIcon';
 import { isDoneTask } from './search-filters/TaskFilter';
 import { matchesTag } from './search-filters/TagsFilter';
-import { HighlightCriterion, TaskStatus } from './search-filters/types';
+import { CodeCriterion, HighlightCriterion, TaskStatus } from './search-filters/types';
 
 export interface ResultData {
   file: TFile;
@@ -22,6 +22,7 @@ export interface ResultData {
   snippetWords: string[];
   taskLines: TaskLine[];
   highlightCriterion?: HighlightCriterion;
+  codeCriterion?: CodeCriterion;
   offersPreview: boolean;
 }
 
@@ -39,7 +40,8 @@ export function buildResultData(app: App, file: TFile, outcome: SearchOutcome): 
   const tasks = parsed.taskFilter ? tasksOf(app, file) : [];
   const taskLines = isNote(app, file) && parsed.taskFilter ? pickTaskLines(tasks, parsed.taskFilter) : [];
   const highlightCriterion = isNote(app, file) ? parsed.highlightFilter : undefined;
-  const showsOccurrencesOrHighlights = snippetWords.length > 0 || highlightCriterion !== undefined;
+  const codeCriterion = isNote(app, file) ? parsed.codeFilter : undefined;
+  const showsBodyText = snippetWords.length > 0 || highlightCriterion !== undefined || codeCriterion !== undefined;
 
   return {
     file,
@@ -48,12 +50,13 @@ export function buildResultData(app: App, file: TFile, outcome: SearchOutcome): 
     typeIcon: fileTypeIcon(app, file),
     taskInfo: parsed.taskFilter ? countTasks(tasks) : undefined,
     renderPreview: ImagePreview.hasPreview(app, file, {
-      hasSnippet: showsOccurrencesOrHighlights || taskLines.length > 0,
+      hasSnippet: showsBodyText || taskLines.length > 0,
     }),
     snippetWords,
     taskLines,
     highlightCriterion,
-    offersPreview: showsOccurrencesOrHighlights && ImagePreview.hasPreview(app, file, { hasSnippet: false }),
+    codeCriterion,
+    offersPreview: showsBodyText && ImagePreview.hasPreview(app, file, { hasSnippet: false }),
   };
 }
 
