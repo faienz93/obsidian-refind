@@ -94,9 +94,7 @@ Show the user the diff of `package.json`, `package-lock.json`, `manifest.json`, 
 Per `.claude/rules/commit.md`, propose and wait for a yes:
 
 ```bash
-git add package.json package-lock.json manifest.json versions.json
-git diff --cached --stat
-git commit -m "chore: release <version>"
+git commit -m "chore: release <version>" -- package.json package-lock.json manifest.json versions.json
 ```
 
 ## 5. Merge and tag — ask first
