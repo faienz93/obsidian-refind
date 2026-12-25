@@ -13,6 +13,8 @@ export const MAX_HIGHLIGHTS = 3;
 
 export const MAX_CODE = 2;
 
+export const MAX_CODE_LINES = 3;
+
 /** One passage of a note around one or more searched words, never longer than its line. */
 export interface Passage {
   line: number;
@@ -109,7 +111,8 @@ export function bodyText(
     maxTasks = MAX_TASK_LINES,
     maxHighlights = MAX_HIGHLIGHTS,
     maxCode = MAX_CODE,
-  }: { maxTasks?: number; maxHighlights?: number; maxCode?: number } = {}
+    maxCodeLines = MAX_CODE_LINES,
+  }: { maxTasks?: number; maxHighlights?: number; maxCode?: number; maxCodeLines?: number } = {}
 ): BodyText {
   const lines = content.split('\n');
   const pattern = wordsPattern(words);
@@ -118,7 +121,7 @@ export function bodyText(
   const allHighlightLines = new Set(allHighlights.map((passage) => passage.line));
   // A line with a Highlight is shown as one, inline code and all.
   const allCode = code
-    ? codeTextsIn(lines, code, words).filter((found) => !found.lines.some((line) => allHighlightLines.has(line)))
+    ? codeTextsIn(lines, code, words, maxCodeLines).filter((found) => !found.lines.some((line) => allHighlightLines.has(line)))
     : [];
   const shownCode = allCode.slice(0, maxCode);
   const highlightOrCodeLines = new Set([
@@ -176,7 +179,7 @@ interface FoundCode {
 }
 
 /** The code the criterion asks for, in reading order, with the searched words inside it. */
-function codeTextsIn(lines: string[], criterion: CodeCriterion, words: string[]): FoundCode[] {
+function codeTextsIn(lines: string[], criterion: CodeCriterion, words: string[], maxLines: number): FoundCode[] {
   const { blocks, inline } = codeIn(lines.join('\n'));
   // The word the criterion looks for inside the code is marked like a searched word.
   const pattern = wordsPattern(criterion.word ? [...words, criterion.word] : words);
@@ -188,8 +191,7 @@ function codeTextsIn(lines: string[], criterion: CodeCriterion, words: string[])
           kind: 'block',
           line: block.start,
           language: block.language,
-          text: block.text,
-          occurrences: pattern ? matchSpans(block.text, pattern).map((m): [number, number] => [m.start, m.end]) : [],
+          ...blockLinesShown(block.text, pattern, maxLines),
         },
         lines: Array.from({ length: block.end - block.start + 1 }, (_, i) => block.start + i),
       })
@@ -199,6 +201,35 @@ function codeTextsIn(lines: string[], criterion: CodeCriterion, words: string[])
     : [];
 
   return [...blockTexts, ...inlineTexts].sort((a, b) => a.text.line - b.text.line);
+}
+
+/**
+ * At most `maxLines` lines of a block, from the first one holding a searched word, so a word deep in a
+ * long block is not left below what an Item shows. Near the end of the block the lines fill upwards.
+ */
+function blockLinesShown(
+  text: string,
+  pattern: RegExp | null,
+  maxLines: number
+): { text: string; occurrences: Array<[number, number]> } {
+  const spans = pattern ? matchSpans(text, pattern) : [];
+  const blockLines = text.split('\n');
+
+  if (blockLines.length <= maxLines) {
+    return { text, occurrences: spans.map((m): [number, number] => [m.start, m.end]) };
+  }
+
+  const firstWordLine = spans.length > 0 ? text.slice(0, spans[0].start).split('\n').length - 1 : 0;
+  const firstLine = Math.min(firstWordLine, blockLines.length - maxLines);
+  const start = blockLines.slice(0, firstLine).reduce((offset, line) => offset + line.length + 1, 0);
+  const shown = blockLines.slice(firstLine, firstLine + maxLines).join('\n');
+
+  return {
+    text: shown,
+    occurrences: spans
+      .filter((m) => m.start >= start && m.end <= start + shown.length)
+      .map((m): [number, number] => [m.start - start, m.end - start]),
+  };
 }
 
 /**
