@@ -8,6 +8,7 @@ import {
   HighlightPassage,
   InlineCodePassage,
   MAX_CODE,
+  MAX_CODE_LINES,
   MAX_HIGHLIGHTS,
   MAX_TASK_LINES,
   Passage,
@@ -178,6 +179,7 @@ export class Body {
         maxTasks: scrolls ? Infinity : MAX_TASK_LINES,
         maxHighlights: scrolls ? Infinity : MAX_HIGHLIGHTS,
         maxCode: scrolls ? Infinity : MAX_CODE,
+        maxCodeLines: scrolls ? Infinity : MAX_CODE_LINES,
       }
     );
 

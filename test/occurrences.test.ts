@@ -423,6 +423,41 @@ describe('bodyText: code under the code filter', () => {
     expect(bodyText(note, [], [], undefined, ANY_CODE, { maxCode: Infinity }).code).toHaveLength(3);
   });
 
+  it('shows the lines of a long block from the first one holding the word, unless on a Card, which scrolls', () => {
+    const note = ['```ts', 'const a = 1;', 'const b = 2;', '', 'function f() {', '  return a;', '}', '```'].join('\n');
+    const criterion: CodeCriterion = { languages: ['ts'], word: 'function' };
+
+    expect(bodyText(note, [], [], undefined, criterion).code).toEqual([
+      { kind: 'block', line: 0, language: 'ts', text: 'function f() {\n  return a;\n}', occurrences: [[0, 8]] },
+    ]);
+    expect(bodyText(note, [], [], undefined, criterion, { maxCodeLines: Infinity }).code).toEqual([
+      {
+        kind: 'block',
+        line: 0,
+        language: 'ts',
+        text: 'const a = 1;\nconst b = 2;\n\nfunction f() {\n  return a;\n}',
+        occurrences: [[27, 35]],
+      },
+    ]);
+  });
+
+  it('fills the lines of a long block upwards when the word is near its end', () => {
+    const note = ['```ts', 'a', 'b', 'c', 'd', 'return ciao;', '```'].join('\n');
+    const body = bodyText(note, [], [], undefined, { languages: [], word: 'ciao' });
+
+    expect(body.code).toEqual([
+      { kind: 'block', line: 0, language: 'ts', text: 'c\nd\nreturn ciao;', occurrences: [[11, 15]] },
+    ]);
+  });
+
+  it('shows the first lines of a long block without a searched word', () => {
+    const note = ['```ts', 'a', 'b', 'c', 'd', '```'].join('\n');
+
+    expect(bodyText(note, [], [], undefined, { languages: ['ts'] }).code).toEqual([
+      { kind: 'block', line: 0, language: 'ts', text: 'a\nb\nc', occurrences: [] },
+    ]);
+  });
+
   it('shows no code without the code filter', () => {
     expect(bodyText('run `npm test`', [], []).code).toEqual([]);
   });
