@@ -20,6 +20,7 @@ The plugin will be published. Everything that lands in the repo or on GitHub is 
 
 ```bash
 npm run dev          # Development build with watch mode (esbuild)
+npm run check        # Every check CI runs: build, lint, format:check, tests
 npm run build        # Production build: tsc type-check + esbuild
 npm test             # Jest unit tests
 npx jest test/search-filters.test.ts   # One test file
@@ -31,7 +32,7 @@ npm run format:check
 npm run version      # Bump version, stage manifest.json + versions.json
 ```
 
-Always run `npm run build` after a change and fix TypeScript errors before committing.
+Run `npm run check` after a change and get it green before committing.
 
 `npm run dev` usually runs in watch while the maintainer has Obsidian open, so any change to the working tree reloads the plugin. Inspect another commit with `git worktree`, never by checking it out here.
 

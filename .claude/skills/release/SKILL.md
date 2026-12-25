@@ -79,7 +79,7 @@ npm version <version> --no-git-tag-version
 `--no-git-tag-version` stops npm from committing and from creating a `v`-prefixed tag. The
 `version` script still runs `version-bump.mjs`, which writes `manifest.json` and `versions.json`.
 
-Then run `npm run build`, `npm test` and `npm run lint` on this branch; all three must pass.
+Then run `npm run check` on this branch; it must pass.
 
 The release or hotfix branch is the release environment: everything that prepares this version
 happens here, never on `develop` or a `feature/*` branch. That covers the manual check in Obsidian

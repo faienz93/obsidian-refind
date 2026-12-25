@@ -9,10 +9,10 @@ it).
 
 ## 1. Static checks
 
-Run all three and fix what fails before going further:
+Get this green before going further:
 
 ```bash
-npm run build && npx jest && npm run lint
+npm run check
 ```
 
 ## 2. Start Obsidian
