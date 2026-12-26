@@ -8,6 +8,7 @@ import {
   QueryReader,
   QueryToken,
   Narrowing,
+  TaskStatus,
   TagsFilter,
   ModifiedFilter,
   CreatedFilter,
@@ -27,6 +28,7 @@ import {
   NegationFilter,
   MetadataFilter,
 } from './search-filters';
+import { taskKeyOf } from './search-filters/TaskFilter';
 
 export type {
   ParsedQuery,
@@ -331,6 +333,28 @@ export class SearchStrategyFactory {
     }
 
     return kept;
+  }
+
+  /**
+   * The words of the Query with its task keys turned into the one key that asks for `status`, in the
+   * place of the last. `task:` takes no value, so a word glued to a key is free text and stays glued:
+   * on its own, `pdf` would be read as a Filter, and any word as the value of a bare key before it.
+   */
+  withTaskStatus(query: string, status: TaskStatus): string[] {
+    const words = query.trim().match(TOKEN) ?? [];
+    const isTaskKey = words.map((word) => this.ownerOf(word)?.reader === this.task);
+    const last = isTaskKey.lastIndexOf(true);
+    const glued = words
+      .filter((_, i) => isTaskKey[i])
+      .map((word) => word.slice(word.indexOf(':') + 1))
+      .filter((word) => word !== '');
+    const freeText = glued.length > 1 ? `"${glued.join(' ').replace(/"/g, '')}"` : (glued[0] ?? '');
+
+    return words.flatMap((word, i) => {
+      if (i === last) return [`${taskKeyOf(status)}:${freeText}`];
+
+      return isTaskKey[i] ? [] : [word];
+    });
   }
 
   /** Splits the Query into the tokens Filters own and the words left for the free text. */

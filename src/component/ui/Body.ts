@@ -2,18 +2,9 @@ import { App, Component, setIcon } from 'obsidian';
 import { i18n } from '../../const';
 import { ResultData } from '../../engine/ResultData';
 import { getFileText } from '../../engine/fileText';
-import {
-  bodyText,
-  CodeText,
-  HighlightPassage,
-  InlineCodePassage,
-  MAX_CODE,
-  MAX_CODE_LINES,
-  MAX_HIGHLIGHTS,
-  MAX_TASK_LINES,
-  Passage,
-  TaskText,
-} from '../../engine/occurrences';
+import { CodeText, InlineCodePassage, MAX_CODE, MAX_CODE_LINES } from '../../engine/search-filters/codeTexts';
+import { HighlightPassage, MAX_HIGHLIGHTS } from '../../engine/search-filters/highlightPassages';
+import { bodyText, MAX_TASK_LINES, Passage, TaskText } from '../../engine/occurrences';
 import { ModalItem } from '../Modal/ModalItem';
 import { ImagePreview } from './ImagePreview';
 import { VisibilityWatcher } from './VisibilityWatcher';

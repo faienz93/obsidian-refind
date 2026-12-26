@@ -8,6 +8,20 @@ export function isDoneTask(task: string | undefined): boolean {
 
 const STATUS_BY_KEY: Record<string, TaskStatus> = { task: 'all', 'task-todo': 'todo', 'task-done': 'done' };
 
+/** The statuses `task:` can be narrowed to, offered as Value chips. */
+export type TaskValue = Exclude<TaskStatus, 'all'>;
+
+export const TASK_VALUES: TaskValue[] = ['todo', 'done'];
+
+export function isTaskValue(value: string): value is TaskValue {
+  return (TASK_VALUES as string[]).includes(value);
+}
+
+/** The key that asks for `status`, such as `task-todo` for the open tasks. */
+export function taskKeyOf(status: TaskStatus): string {
+  return Object.keys(STATUS_BY_KEY).find((key) => STATUS_BY_KEY[key] === status) ?? 'task';
+}
+
 // With several task keys in one query, todo wins over done and done over all.
 const STATUS_RANK: Record<TaskStatus, number> = { all: 0, done: 1, todo: 2 };
 

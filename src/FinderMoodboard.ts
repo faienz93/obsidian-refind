@@ -8,6 +8,7 @@ import { SearchHistory } from './engine/SearchHistory';
 import { LatestSearch } from './engine/LatestSearch';
 import { buildResultData } from './engine/ResultData';
 import { HighlightColour } from './engine/SearchStrategy';
+import { TaskValue } from './engine/search-filters/TaskFilter';
 import { FilterColour } from './component/ui/FilterColour';
 import { REFIND_ICON_ID } from './RefindIcon';
 
@@ -67,6 +68,7 @@ export class FinderMoodboard extends ItemView {
       onHintClick: (label) => this.appendToQuery(label),
       onDateFilterClick: (value) => this.applyDateValue(value),
       onHighlightColourClick: (colour) => this.toggleHighlightColour(colour),
+      onTaskStatusClick: (status) => this.toggleTaskStatus(status),
     });
 
     const toggle = this.searchBar.createToggle();
@@ -217,6 +219,10 @@ export class FinderMoodboard extends ItemView {
 
   private toggleHighlightColour(colour: HighlightColour): void {
     this.searchBar.setValue(SearchUIHelper.toggleHighlightColour(this.searchBar.getValue(), colour));
+  }
+
+  private toggleTaskStatus(status: TaskValue): void {
+    this.searchBar.setValue(SearchUIHelper.toggleTaskStatus(this.searchBar.getValue(), status));
   }
 
   private destroyObserver(): void {

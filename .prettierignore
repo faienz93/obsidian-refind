@@ -9,3 +9,6 @@ versions.json
 
 # Prose, wrapped by hand
 *.md
+
+# Local to each machine, rewritten by Claude Code
+.claude/settings.local.json
