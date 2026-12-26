@@ -184,3 +184,47 @@ describe('SearchUIHelper.toggleHighlightColour', () => {
     expect(SearchUIHelper.toggleHighlightColour('kafka docker', 'red')).toBe('kafka docker');
   });
 });
+
+describe('SearchUIHelper.toggleTaskStatus', () => {
+  it('sets the status, replaces the other one, and falls back to task: when clicked again', () => {
+    expect(SearchUIHelper.toggleTaskStatus('task: ', 'todo')).toBe('task-todo: ');
+    expect(SearchUIHelper.toggleTaskStatus('task-todo: ', 'done')).toBe('task-done: ');
+    expect(SearchUIHelper.toggleTaskStatus('task-done: ', 'done')).toBe('task: ');
+  });
+
+  it('keeps a word glued to the key', () => {
+    expect(SearchUIHelper.toggleTaskStatus('task:kafka', 'todo')).toBe('task-todo:kafka ');
+    expect(SearchUIHelper.toggleTaskStatus('task-todo:pdf', 'todo')).toBe('task:pdf ');
+    expect(SearchUIHelper.toggleTaskStatus('task:"kafka streams"', 'done')).toBe('task-done:"kafka streams" ');
+  });
+
+  it('keeps the free text and the other Filters where they are', () => {
+    expect(SearchUIHelper.toggleTaskStatus('#work alpha task: beta path:"a task: b" -pdf', 'todo')).toBe(
+      '#work alpha task-todo: beta path:"a task: b" -pdf '
+    );
+  });
+
+  it('leaves one key when the query holds several, starting from the status that wins', () => {
+    expect(SearchUIHelper.toggleTaskStatus('task-done: alpha task-todo:beta', 'todo')).toBe('alpha task:beta ');
+    expect(SearchUIHelper.toggleTaskStatus('task-done: alpha task-todo:beta', 'done')).toBe('alpha task-done:beta ');
+    expect(SearchUIHelper.toggleTaskStatus('task:alpha task-todo:beta', 'done')).toBe('task-done:"alpha beta" ');
+  });
+
+  it.each([
+    'task: task-done:pdf',
+    'task:pdf task-done:',
+    'task: path: task-done:beta',
+    'task: highlight: task-done: beta',
+  ])('never turns the free text of %s into a Filter', (query) => {
+    const factory = SearchStrategyFactory.getInstance();
+    const before = factory.parse(query);
+    const after = factory.parse(SearchUIHelper.toggleTaskStatus(query, 'todo'));
+
+    expect(after).toEqual({ ...before, rawInput: after.rawInput, taskFilter: 'todo' });
+  });
+
+  it('leaves a query without the task filter, or in command mode, as it is', () => {
+    expect(SearchUIHelper.toggleTaskStatus('docker #work', 'todo')).toBe('docker #work');
+    expect(SearchUIHelper.toggleTaskStatus('> task: x', 'todo')).toBe('> task: x');
+  });
+});
