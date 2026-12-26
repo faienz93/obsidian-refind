@@ -1,5 +1,6 @@
 import { getFileText } from '../src/engine/fileText';
-import { bodyText, findOccurrences, HighlightPassage, Passage } from '../src/engine/occurrences';
+import { HighlightPassage } from '../src/engine/search-filters/highlightPassages';
+import { bodyText, findOccurrences, Passage } from '../src/engine/occurrences';
 import { CodeCriterion, HighlightCriterion } from '../src/engine/search-filters/types';
 import { fakeApp, fakeExtraction, fakeFile, resetCommonCaches, writeFakeFile } from './helpers/fakeVault';
 
