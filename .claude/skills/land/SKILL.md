@@ -8,8 +8,13 @@ argument-hint: '[branch] [patch | minor | major | x.y.z]'
 Arguments: `$ARGUMENTS`.
 
 - `branch`: the `feature/*`, `fix/*`, `chore/*` or `prototype/*` branch to land. Defaults to the
-  current branch.
-- The bump: defaults to `patch` when every branch being released is a `fix/*`, otherwise `minor`.
+  current branch. On a `release/*` branch, skip section 1 and go to **Resuming a release**.
+- The bump: defaults to `minor` when a `feature/*` branch is being released, otherwise `patch`. The
+  branches being released are `<branch>` and those this prints:
+
+  ```bash
+  git log "$(git describe --tags --abbrev=0 master)..develop" --merges --first-parent --format=%s
+  ```
 
 ## Authorization
 
@@ -30,8 +35,8 @@ waiting.
 Stop, send a push notification (`PushNotification`) with one line saying what blocked, and explain
 in the reply what was done, what blocked, and what you need. Stop when:
 
-- a precondition of the `release` skill fails (remote ahead, a `release/*` already open, sample
-  values in `manifest.json`);
+- a precondition of the `release` skill fails (remote ahead, a `release/*` open other than the one
+  being resumed, sample values in `manifest.json`);
 - build, tests or lint fail and the fix is not a small, obvious correction of the work being
   landed (a typo, a missing import, a lint rule). Never weaken a test to make it pass;
 - the `verify` skill finds a bug, or cannot run (Obsidian open without the DevTools port, a
@@ -73,6 +78,21 @@ above, with these changes:
 - Push `develop` together with `master` and the tag (step 7 of that skill). Delete `<branch>` on
   `origin` if it was pushed.
 - Create the GitHub release as a **draft**, as that skill says.
+
+### Resuming a release
+
+The version is the one in the branch name; ignore the bump. Find the first step of the `release`
+skill whose result is missing, and carry on from there:
+
+| Step | Already done when |
+| --- | --- |
+| 3. Bump | `package.json` and `manifest.json` carry the version |
+| 4. Bump commit | those files are committed on the release branch |
+| 5. Merge and tag | the tag exists and `develop` contains the release branch |
+| 7. Push and draft | `git ls-remote --tags origin <version>` prints it, and `gh release view <version>` finds it |
+
+Before step 5, whatever was already done: commit the changes that belong to the release, then run
+`npm run check` and the `verify` skill on the release branch.
 
 ## 3. Report
 
