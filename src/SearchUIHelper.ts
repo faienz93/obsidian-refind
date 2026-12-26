@@ -4,6 +4,7 @@ import { HintBarSub } from './component/ui/HintBarSub';
 import { TagsPreview } from './component/ui/TagsPreview';
 import { DATE_VALUES, DATE_VALUE_PATTERN } from './engine/search-filters/DateFilter';
 import { COLOURS, isHighlightColour } from './engine/search-filters/HighlightFilter';
+import { TASK_VALUES, TaskValue, isTaskValue } from './engine/search-filters/TaskFilter';
 import { HighlightColour, SearchStrategyFactory } from './engine/SearchStrategy';
 import { Finder } from './Finder';
 import { i18n } from './const';
@@ -12,12 +13,14 @@ export interface SearchUICallbacks {
   onHintClick: (label: string) => void;
   onDateFilterClick: (value: string) => void;
   onHighlightColourClick: (colour: HighlightColour) => void;
+  onTaskStatusClick: (status: TaskValue) => void;
 }
 
 export class SearchUIHelper {
   private hintBar!: HintBar;
   private subHintBar!: HintBarSub;
   private colourBar!: HintBarSub;
+  private taskBar!: HintBarSub;
   private tagsPreview: TagsPreview | null = null;
   private core: Finder;
   private app: App;
@@ -50,6 +53,10 @@ export class SearchUIHelper {
       'highlight-value-chips'
     );
     this.colourBar.setContent(COLOURS);
+    this.taskBar = new HintBarSub(containerEl, (value) => {
+      if (isTaskValue(value)) callbacks.onTaskStatusClick?.(value);
+    });
+    this.taskBar.setContent(TASK_VALUES);
   }
 
   /**
@@ -112,6 +119,19 @@ export class SearchUIHelper {
     return `${[...kept, ...tokens].join(' ')} `;
   }
 
+  /**
+   * What a click on the task Value chip `status` makes of the query: an unlit status replaces the
+   * current one, a lit one falls back to `task:`. Leaves a query without the task filter as it is.
+   */
+  static toggleTaskStatus(query: string, status: TaskValue): string {
+    const factory = SearchStrategyFactory.getInstance();
+    const current = factory.parse(query).taskFilter;
+
+    if (!current) return query;
+
+    return `${factory.withTaskStatus(query, current === status ? 'all' : status).join(' ')} `;
+  }
+
   /** The query with `token` appended after its last word, or null when the query already holds it. */
   static appendToken(query: string, token: string): string | null {
     const current = query
@@ -143,6 +163,12 @@ export class SearchUIHelper {
       this.colourBar.show(...parsed.highlightFilter.colours);
     } else {
       this.colourBar.hide();
+    }
+
+    if (parsed.taskFilter) {
+      this.taskBar.show(parsed.taskFilter);
+    } else {
+      this.taskBar.hide();
     }
   }
 }

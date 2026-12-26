@@ -6,6 +6,7 @@ import { SearchHistory } from './engine/SearchHistory';
 import { LatestSearch } from './engine/LatestSearch';
 import { buildResultData } from './engine/ResultData';
 import { HighlightColour } from './engine/SearchStrategy';
+import { TaskValue } from './engine/search-filters/TaskFilter';
 import { Body } from './component/ui/Body';
 import { FilterColour } from './component/ui/FilterColour';
 import { i18n } from './const';
@@ -42,6 +43,7 @@ class FinderModal extends SuggestModal<SearchResult> {
         onHintClick: (label) => this.appendToQuery(label),
         onDateFilterClick: (value) => this.applyDateValue(value),
         onHighlightColourClick: (colour) => this.toggleHighlightColour(colour),
+        onTaskStatusClick: (status) => this.toggleTaskStatus(status),
       });
     }
 
@@ -123,6 +125,12 @@ class FinderModal extends SuggestModal<SearchResult> {
 
   private toggleHighlightColour(colour: HighlightColour): void {
     this.inputEl.value = SearchUIHelper.toggleHighlightColour(this.inputEl.value, colour);
+    this.inputEl.dispatchEvent(new Event('input'));
+    this.inputEl.focus();
+  }
+
+  private toggleTaskStatus(status: TaskValue): void {
+    this.inputEl.value = SearchUIHelper.toggleTaskStatus(this.inputEl.value, status);
     this.inputEl.dispatchEvent(new Event('input'));
     this.inputEl.focus();
   }
